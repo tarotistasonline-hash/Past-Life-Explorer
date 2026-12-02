@@ -1,0 +1,48 @@
+[
+  {
+    "sessionId": "ps_facf0cb6422b451127c15e9d",
+    "visitorId": "vis_test_check_123",
+    "provider": "mercadopago",
+    "status": "pending",
+    "pendingType": "past-life",
+    "refCode": "AK-27A4",
+    "approvalProof": "",
+    "createdAt": "2026-11-13T03:32:20.967Z",
+    "updatedAt": "2026-11-13T03:32:20.967Z"
+  },
+  {
+    "sessionId": "ps_op_354a59b21a5c3c042b88",
+    "visitorId": "vis_op_verify",
+    "provider": "mercadopago",
+    "status": "approved",
+    "pendingType": "pass",
+    "refCode": "MP-12345678",
+    "approvalProof": "2f0ba5ec677cbce4c8a09d355c2ef64b426430b2c3b43d355776be54b50b47f5",
+    "paymentRef": "mp_op_123456789",
+    "createdAt": "2026-11-14T00:40:55.061Z",
+    "updatedAt": "2026-11-14T00:40:55.061Z"
+  },
+  {
+    "sessionId": "ps_ret_c4649e34b25b51e2dd61",
+    "visitorId": "vis_test_check",
+    "provider": "auto",
+    "status": "approved",
+    "pendingType": "pass",
+    "refCode": "AK-AUTO",
+    "approvalProof": "8aef05a46dd6bee1d6e0330340f953331a1f9ddc7aa39556562eb08cb5868c15",
+    "createdAt": "2026-11-14T15:41:13.578Z",
+    "updatedAt": "2026-11-14T15:41:13.578Z"
+  },
+  {
+    "sessionId": "ps_pp_adee26e1d0159cac9e09",
+    "visitorId": "vis_test_check",
+    "provider": "auto",
+    "status": "approved",
+    "pendingType": "pass",
+    "refCode": "PP-CODE",
+    "approvalProof": "7e10c9c89f9519e9733309d5c44c82bd9b4ffe591b4148ec17a031f996a2c9e1",
+    "paymentRef": "paypal_unlock_code",
+    "createdAt": "2026-11-23T12:08:18.511Z",
+    "updatedAt": "2026-11-23T12:08:18.511Z"
+  }
+]
