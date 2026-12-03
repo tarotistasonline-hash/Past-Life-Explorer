@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
-import { X, Sparkles, Orbit, Compass, Antenna, Hand, ScanFace, PenTool, CloudMoon, ArrowLeft } from "lucide-react";
+import { X, Sparkles, Orbit, Compass, Antenna, Hand, ScanFace, PenTool, CloudMoon, HeartHandshake, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
-export type PortalPanelId = "TAROT" | "NATAL" | "CABALA" | "DREAMS" | "ANTENA" | "QUIROLOGIA" | "RASGOS" | "LETRA";
+export type PortalPanelId = "TAROT" | "NATAL" | "CABALA" | "DREAMS" | "COMPATIBILITY" | "ANTENA" | "QUIROLOGIA" | "RASGOS" | "LETRA";
 
 interface PortalModuleModalProps {
   activePanel: PortalPanelId | null;
@@ -18,6 +18,7 @@ const MODAL_TITLES: Record<
     NATAL: string;
     CABALA: string;
     DREAMS: string;
+    COMPATIBILITY: string;
     ANTENA: string;
     QUIROLOGIA: string;
     RASGOS: string;
@@ -31,6 +32,7 @@ const MODAL_TITLES: Record<
     NATAL: "Carta Natal",
     CABALA: "Kabalah",
     DREAMS: "Significado de los Sueños",
+    COMPATIBILITY: "Compatibilidad",
     ANTENA: "Receptor Interestelar",
     QUIROLOGIA: "Tus manos dicen mucho",
     RASGOS: "Tu rostro dice más aún",
@@ -43,6 +45,7 @@ const MODAL_TITLES: Record<
     NATAL: "Natal Chart",
     CABALA: "Kabalah",
     DREAMS: "Dream Interpretation",
+    COMPATIBILITY: "Compatibility",
     ANTENA: "Interstellar Receiver",
     QUIROLOGIA: "Your Hands Tell Much",
     RASGOS: "Your Features Express",
@@ -55,6 +58,7 @@ const MODAL_TITLES: Record<
     NATAL: "Mapa Natal",
     CABALA: "Kabalah",
     DREAMS: "Significado dos Sonhos",
+    COMPATIBILITY: "Compatibilidade",
     ANTENA: "Receptor Interestelar",
     QUIROLOGIA: "Suas mãos dizem muito",
     RASGOS: "Seus traços expressam",
@@ -67,6 +71,7 @@ const MODAL_TITLES: Record<
     NATAL: "Thème Natal",
     CABALA: "Kabalah",
     DREAMS: "Interprétation des Rêves",
+    COMPATIBILITY: "Compatibilité",
     ANTENA: "Récepteur Interstellaire",
     QUIROLOGIA: "Vos mains en disent long",
     RASGOS: "Vos traits expriment",
@@ -79,6 +84,7 @@ const MODAL_TITLES: Record<
     NATAL: "Tema Natale",
     CABALA: "Kabalah",
     DREAMS: "Significato dei Sogni",
+    COMPATIBILITY: "Compatibilità",
     ANTENA: "Ricevitore Interstellare",
     QUIROLOGIA: "Le tue mani dicono molto",
     RASGOS: "I tuoi tratti esprimono",
@@ -91,6 +97,7 @@ const MODAL_TITLES: Record<
     NATAL: "Geburtshoroskop",
     CABALA: "Kabalah",
     DREAMS: "Traumdeutung",
+    COMPATIBILITY: "Kompatibilität",
     ANTENA: "Interstellarer Empfänger",
     QUIROLOGIA: "Deine Hände sagen viel",
     RASGOS: "Deine Züge drücken aus",
@@ -164,6 +171,13 @@ export const PortalModuleModal: React.FC<PortalModuleModalProps> = ({
       icon: <CloudMoon className="w-3.5 h-3.5 text-indigo-300" />,
       activeClass: "bg-indigo-950/85 text-indigo-100 border-indigo-400/75 shadow-md",
       inactiveClass: "text-indigo-300/85 hover:text-indigo-100 border-indigo-500/25 hover:bg-indigo-950/40",
+    },
+    {
+      id: "COMPATIBILITY",
+      label: copy.COMPATIBILITY,
+      icon: <HeartHandshake className="w-3.5 h-3.5 text-rose-300" />,
+      activeClass: "bg-rose-950/85 text-rose-100 border-rose-400/75 shadow-md",
+      inactiveClass: "text-rose-300/85 hover:text-rose-100 border-rose-500/25 hover:bg-rose-950/40",
     },
     {
       id: "QUIROLOGIA",

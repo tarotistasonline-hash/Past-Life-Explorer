@@ -12,12 +12,13 @@ import { DailyTarotCard } from "./components/DailyTarotCard";
 import { NatalChartSection, NatalRequestPayload } from "./components/NatalChartSection";
 import { KabbalahMissionSection } from "./components/KabbalahMissionSection";
 import { DreamInterpretationPanel } from "./components/DreamInterpretationPanel";
+import { CompatibilityPanel } from "./components/CompatibilityPanel";
 import { CrystalBallLoader } from "./components/CrystalBallLoader";
 import { StarfieldBackground } from "./components/StarfieldBackground";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 import { savePastLifeToGrimorio } from "./lib/grimorioStorage";
 import { useLanguage } from "./context/LanguageContext";
-import { ShieldAlert, Eye, Sparkles, Radio, Compass, Globe, Lock, Orbit, Antenna, Hand, ScanFace, PenTool, CloudMoon, ArrowUpRight, ExternalLink } from "lucide-react";
+import { ShieldAlert, Eye, Sparkles, Radio, Compass, Globe, Lock, Orbit, Antenna, Hand, ScanFace, PenTool, CloudMoon, HeartHandshake, ArrowUpRight, ExternalLink } from "lucide-react";
 import { PortalModuleModal, PortalPanelId } from "./components/PortalModuleModal";
 import { audio } from "./lib/audio";
 import { isAdminSession, getAdminAuthHeaders, isAuthorizedAdmin, subscribeAdminAuth } from "./lib/adminTracking";
@@ -916,6 +917,20 @@ export default function App() {
           <span>Sueños</span>
         </button>
 
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel("COMPATIBILITY")}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === "COMPATIBILITY"
+              ? "bg-rose-950/85 text-rose-100 border-rose-400/75 shadow-[0_0_15px_rgba(244,63,94,0.35)]"
+              : "text-rose-300 hover:text-rose-100 hover:bg-rose-950/40 border-rose-500/35"
+          }`}
+          title="Compatibilidad Amorosa y Societaria"
+        >
+          <HeartHandshake className="w-3.5 h-3.5 text-rose-300" />
+          <span>{language === "en" ? "Compatibility" : language === "pt" ? "Compatibilidade" : language === "fr" ? "Compatibilité" : language === "it" ? "Compatibilità" : language === "de" ? "Kompatibilität" : "Compatibilidad"}</span>
+        </button>
+
         <a
           href="https://ais-pre-ze5luqq3teeexqfxj2s7rp-172786148761.us-east1.run.app/"
           target="_blank"
@@ -1054,13 +1069,15 @@ export default function App() {
             language === "en"
               ? {
                   heading: "Other Portal Panels",
-                  sub: "Open Tarot, Natal Chart, Kabalah, Dream Interpretation, Your Hands Tell Much, Facial Traits, Interstellar Receiver, or Handwriting in its own panel.",
+                  sub: "Open Tarot, Natal Chart, Kabalah, Dream Interpretation, Love & Business Compatibility, Your Hands Tell Much, Facial Traits, Interstellar Receiver, or Handwriting in its own panel.",
                   tarotDesc: "Daily arcana, 3-card karmic spread, and 22 voice-guided cards.",
                   natalDesc: "Planetary wheel, Sun, Moon, Ascendant, voice, and PDF export.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Tree of Life, natal Sephira, Gematria, and spiritual Tikkun.",
                   dreamsTitle: "Dream Interpretation",
                   dreamsDesc: "Decode your night visions, archetypes, and astral messages.",
+                  compatibilityTitle: "Love & Business Compatibility",
+                  compatibilityDesc: "Synastry and numerology for couples, allies, and business partners.",
                   quirologiaTitle: "Your Hands Tell Much",
                   quirologiaDesc: "Hand reading, astral lines and planetary mounts.",
                   rasgosTitle: "Your Features Express",
@@ -1073,13 +1090,15 @@ export default function App() {
               : language === "pt"
               ? {
                   heading: "Outros Painéis do Portal",
-                  sub: "Abra Tarot, Mapa Astral, Kabalah, Significado dos Sonhos, Suas Mãos Dizem Muito, Traços, Receptor Interestelar ou Letra em seu próprio painel.",
+                  sub: "Abra Tarot, Mapa Astral, Kabalah, Significado dos Sonhos, Compatibilidade, Suas Mãos Dizem Muito, Traços, Receptor Interestelar ou Letra em seu próprio painel.",
                   tarotDesc: "Arcano do dia, tiragem de 3 cartas e 22 arcanos com voz.",
                   natalDesc: "Roda planetária, Sol, Luna, Ascendente, voz e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árvore da Vida, Sefirá natal, Gematria e Tikkun.",
                   dreamsTitle: "Significado dos Sonhos",
                   dreamsDesc: "Decodifique suas visões noturnas e mensagens do plano astral.",
+                  compatibilityTitle: "Compatibilidade Amorosa e Societária",
+                  compatibilityDesc: "Sinastria e numerologia para casais, alianças e sociedades.",
                   quirologiaTitle: "Suas mãos dizem muito",
                   quirologiaDesc: "Leitura de mãos, linhas astrais e montes planetários.",
                   rasgosTitle: "Seus traços expressam",
@@ -1092,13 +1111,15 @@ export default function App() {
               : language === "fr"
               ? {
                   heading: "Autres Panneaux du Portail",
-                  sub: "Ouvrez Tarot, Thème Natal, Kabalah, Interprétation des Rêves, Vos Mains en Disent Long, Traits, Récepteur Interstellaire ou Écriture.",
+                  sub: "Ouvrez Tarot, Thème Natal, Kabalah, Interprétation des Rêves, Compatibilité, Vos Mains en Disent Long, Traits, Récepteur Interstellaire ou Écriture.",
                   tarotDesc: "Arcane du jour, tirage à 3 cartes et 22 arcanes avec voix.",
                   natalDesc: "Roue planétaire, Soleil, Lune, Ascendant, voix et PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Arbre de Vie, Sephira natale, Guématrie et Tikkoun.",
                   dreamsTitle: "Interprétation des Rêves",
                   dreamsDesc: "Décodez vos visions nocturnes et messages du plan astral.",
+                  compatibilityTitle: "Compatibilité Amoureuse & Associative",
+                  compatibilityDesc: "Synastrie et numérologie pour couples et partenariats d'affaires.",
                   quirologiaTitle: "Vos mains en disent long",
                   quirologiaDesc: "Lecture des mains, lignes astrales et monts planétaires.",
                   rasgosTitle: "Vos traits expriment",
@@ -1111,13 +1132,15 @@ export default function App() {
               : language === "it"
               ? {
                   heading: "Altri Pannelli del Portale",
-                  sub: "Apri Tarocchi, Tema Natale, Kabalah, Significato dei Sogni, Le Tue Mani Dicono Molto, Tratti, Ricevitore Interstellare o Scrittura.",
+                  sub: "Apri Tarocchi, Tema Natale, Kabalah, Significato dei Sogni, Compatibilità, Le Tue Mani Dicono Molto, Tratti, Ricevitore Interstellare o Scrittura.",
                   tarotDesc: "Arcano del giorno, stesa a 3 carte e 22 arcani con voce.",
                   natalDesc: "Ruota planetaria, Sole, Luna, Ascendente, voce e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Albero della Vita, Sefira natale, Gematria e Tikkun.",
                   dreamsTitle: "Significato dei Sogni",
                   dreamsDesc: "Decodifica le tue visioni notturne e messaggi astrali.",
+                  compatibilityTitle: "Compatibilità Amorosa e Societaria",
+                  compatibilityDesc: "Sinastria e numerologia per coppie, alleanze e società.",
                   quirologiaTitle: "Le tue mani dicono molto",
                   quirologiaDesc: "Lettura della mano, linee astrali e monti planetari.",
                   rasgosTitle: "I tuoi tratti esprimono",
@@ -1130,13 +1153,15 @@ export default function App() {
               : language === "de"
               ? {
                   heading: "Weitere Portal-Panels",
-                  sub: "Öffne Tarot, Geburtshoroskop, Kabalah, Traumdeutung, Deine Hände Sagen Viel, Züge, Interstellarer Empfänger oder Handschrift.",
+                  sub: "Öffne Tarot, Geburtshoroskop, Kabalah, Traumdeutung, Kompatibilität, Deine Hände Sagen Viel, Züge, Interstellarer Empfänger oder Handschrift.",
                   tarotDesc: "Tagesarkana, 3-Karten-Legung und 22 Arkana mit Stimme.",
                   natalDesc: "Planetenrad, Sonne, Mond, Aszendent, Stimme und PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Lebensbaum, Geburts-Sephira, Gematrie und Tikkun.",
                   dreamsTitle: "Traumdeutung",
                   dreamsDesc: "Entschlüssele deine nächtlichen Visionen und astralischen Botschaften.",
+                  compatibilityTitle: "Liebes- & Geschäftskompatibilität",
+                  compatibilityDesc: "Synastrie und Numerologie für Liebe und Geschäftspartnerschaften.",
                   quirologiaTitle: "Deine Hände sagen viel",
                   quirologiaDesc: "Handlesen, astrale Linien und Planetenberge.",
                   rasgosTitle: "Deine Züge drücken aus",
@@ -1148,13 +1173,15 @@ export default function App() {
                 }
               : {
                   heading: "Otros Paneles del Portal",
-                  sub: "Abre Tarot, Carta Natal, Kabalah, Significado de los Sueños, Tus manos dicen mucho, Tu rostro dice más aún, Receptor Interestelar o Tu letra te delata.",
+                  sub: "Abre Tarot, Carta Natal, Kabalah, Significado de los Sueños, Compatibilidad Amorosa y Societaria, Tus manos dicen mucho, Tu rostro dice más aún, Receptor Interestelar o Tu letra te delata.",
                   tarotDesc: "Arcano del día, tirada de 3 cartas y 22 arcanos con voz.",
                   natalDesc: "Rueda planetaria, Sol, Luna, Ascendente y PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árbol de la Vida, Sefirá natal, Gematría y Tikkún.",
                   dreamsTitle: "Significado de los Sueños",
                   dreamsDesc: "Decodifica tus visiones nocturnas, arquetipos y mensajes del astral.",
+                  compatibilityTitle: "Compatibilidad Amorosa y Societaria",
+                  compatibilityDesc: "Sinastría astral y numerología para vínculos de pareja y sociedades.",
                   quirologiaTitle: "Tus manos dicen mucho",
                   quirologiaDesc: "Lectura de manos, líneas astrales y montes planetarios.",
                   rasgosTitle: "Tu rostro dice más aún",
@@ -1252,6 +1279,25 @@ export default function App() {
                     </div>
                     <p className="text-xs font-gothic text-indigo-100/80 mt-0.5 leading-snug">
                       {launcherCopy.dreamsDesc || "Decodifica tus visiones nocturnas y mensajes del plano astral."}
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePortalPanel("COMPATIBILITY")}
+                  className="group text-left p-4 rounded-2xl bg-[#220918]/95 hover:bg-[#310d22] border-2 border-rose-400/80 hover:border-rose-300 transition cursor-pointer flex flex-col justify-between gap-3 shadow-[0_0_25px_rgba(244,63,94,0.25)] hover:shadow-[0_0_35px_rgba(244,63,94,0.4)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <HeartHandshake className="w-5 h-5 text-rose-300" />
+                    <ArrowUpRight className="w-4 h-4 text-rose-300 group-hover:text-white transition" />
+                  </div>
+                  <div>
+                    <div className="font-cinzel font-bold text-sm text-rose-200">
+                      {launcherCopy.compatibilityTitle}
+                    </div>
+                    <p className="text-xs font-gothic text-rose-100/80 mt-0.5 leading-snug">
+                      {launcherCopy.compatibilityDesc}
                     </p>
                   </div>
                 </button>
@@ -1426,6 +1472,22 @@ export default function App() {
             }}
             mpLink={getEffectiveMpUrl(monetizationCfg)}
             passPriceArs={monetizationCfg.passPriceArs}
+          />
+        )}
+
+        {activePortalPanel === "COMPATIBILITY" && (
+          <CompatibilityPanel
+            onSendToOuija={handleSendNatalToOuija}
+            isPaywallEnabled={monetizationCfg.paywallEnabled}
+            freeLimit={monetizationCfg.freeConsultationsLimit}
+            remainingFree={remainingFree}
+            isPassUnlocked={isPassUnlocked}
+            isCreatorUnlimited={isCreatorOrAdmin}
+            onOpenPaywall={() => setIsPaywallOpen(true)}
+            onConsumeFreeConsultation={() => {
+              incrementFreeConsultationsUsed();
+              setAllowanceTick((v) => v + 1);
+            }}
           />
         )}
 

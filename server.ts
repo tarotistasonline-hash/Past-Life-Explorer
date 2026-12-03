@@ -39,6 +39,12 @@ import {
 } from "./src/lib/oracleCoherence.ts";
 import { buildLocalNatalReading } from "./src/lib/natalChart.ts";
 import { calculateKabbalahProfile, buildLocalKabbalahReading } from "./src/lib/kabbalah.ts";
+import {
+  calculateCompatibilityProfile,
+  buildLocalCompatibilityReading,
+  isValidBirthDateString,
+  type CompatibilityMode,
+} from "./src/lib/compatibility.ts";
 
 const app = express();
 const PORT =
@@ -1930,6 +1936,129 @@ Provide a profound, mystical, and psychologically grounded interpretation in ${t
 
   await consultationTrack;
   return res.json({ reading: fallbackReading, isAiEnhanced: false });
+});
+
+// API Route 9: Love & Business Partnership Compatibility (Sinastría & Numerología)
+app.post("/api/compatibility/analyze", async (req, res) => {
+  const body = req.body || {};
+  const rawPersonA = body.personA || {};
+  const rawPersonB = body.personB || {};
+  const nameA = typeof rawPersonA.name === "string" ? rawPersonA.name.trim().slice(0, 80) : "";
+  const birthDateA = typeof rawPersonA.birthDate === "string" ? rawPersonA.birthDate.trim() : "";
+  const nameB = typeof rawPersonB.name === "string" ? rawPersonB.name.trim().slice(0, 80) : "";
+  const birthDateB = typeof rawPersonB.birthDate === "string" ? rawPersonB.birthDate.trim() : "";
+
+  if (!nameA || !nameB || !isValidBirthDateString(birthDateA) || !isValidBirthDateString(birthDateB)) {
+    return res.status(400).json({
+      error: "Se requieren nombres y fechas de nacimiento válidas (YYYY-MM-DD) para ambas personas",
+    });
+  }
+
+  const mode: CompatibilityMode =
+    body.mode === "love" || body.mode === "business" ? body.mode : "both";
+  const contextNote =
+    typeof body.contextNote === "string" ? body.contextNote.trim().slice(0, 280) : "";
+  const language = typeof body.language === "string" ? body.language : "es";
+
+  const consultationTrack = incrementConsultation(req);
+  const profile = calculateCompatibilityProfile(
+    { name: nameA, birthDate: birthDateA },
+    { name: nameB, birthDate: birthDateB },
+    mode
+  );
+  const fallbackReading = buildLocalCompatibilityReading(profile, contextNote, language as any);
+  const ai = getAIClient();
+
+  if (!ai) {
+    await consultationTrack;
+    return res.json({ profile, reading: fallbackReading, isAiEnhanced: false });
+  }
+
+  try {
+    const targetLangName = getLanguageName(language);
+    const focusLabel =
+      mode === "love"
+        ? "Romantic / Love compatibility primarily (also briefly note practical partnership synergy)"
+        : mode === "business"
+        ? "Business / Societary partnership compatibility primarily (trust, division of roles, finances, leadership, also note emotional rapport)"
+        : "Balanced Love AND Business / Partnership compatibility";
+
+    const prompt = `Act as an insightful master astrologer and numerologist specializing in synastry and relational/business partnerships.
+Analyze the compatibility between these two people strictly in ${targetLangName}:
+- Focus Mode: ${focusLabel}
+- Person 1: ${profile.personA.name} (Birth: ${profile.personA.birthDate}, Sun Sign: ${profile.personA.zodiac.nameEs}, Element: ${profile.personA.zodiac.element}, Modality: ${profile.personA.zodiac.modality}, Life Path: ${profile.personA.lifePathNumber}, Name Expression: ${profile.personA.expressionNumber})
+- Person 2: ${profile.personB.name} (Birth: ${profile.personB.birthDate}, Sun Sign: ${profile.personB.zodiac.nameEs}, Element: ${profile.personB.zodiac.element}, Modality: ${profile.personB.zodiac.modality}, Life Path: ${profile.personB.lifePathNumber}, Name Expression: ${profile.personB.expressionNumber})
+- Zodiacal Aspect: ${profile.aspect.nameEs} (${profile.aspect.natureEs})
+- Calculated Resonance Scores: Overall ${profile.scores.overall}%, Emotional/Love ${profile.scores.emotionalAffinity}%, Business/Partnership ${profile.scores.businessSynergy}%, Communication ${profile.scores.communicationFlow}%
+${contextNote ? `- Specific User Context / Question: "${contextNote}"` : ""}
+
+Provide a grounded, warm, practical, insightful synastry & partnership reading in ${targetLangName}. Keep strengths to 3 crisp points and challenges to 2-3 constructive watch-outs. Respond strictly as JSON.`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-4-hydrogen",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            headline: { type: Type.STRING },
+            overallVerdict: { type: Type.STRING },
+            loveDynamics: { type: Type.STRING },
+            businessDynamics: { type: Type.STRING },
+            strengths: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
+            challenges: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
+            sharedAdvice: { type: Type.STRING },
+            ouijaAnchorPhrase: { type: Type.STRING },
+          },
+          required: [
+            "headline",
+            "overallVerdict",
+            "loveDynamics",
+            "businessDynamics",
+            "strengths",
+            "challenges",
+            "sharedAdvice",
+            "ouijaAnchorPhrase",
+          ],
+        },
+      },
+    });
+
+    const jsonText = response.text?.trim();
+    if (jsonText) {
+      const parsed = JSON.parse(jsonText);
+      await consultationTrack;
+      return res.json({
+        profile,
+        reading: {
+          ...fallbackReading,
+          ...parsed,
+          strengths:
+            Array.isArray(parsed.strengths) && parsed.strengths.length > 0
+              ? parsed.strengths.slice(0, 4)
+              : fallbackReading.strengths,
+          challenges:
+            Array.isArray(parsed.challenges) && parsed.challenges.length > 0
+              ? parsed.challenges.slice(0, 3)
+              : fallbackReading.challenges,
+          isAiEnhanced: true,
+        },
+        isAiEnhanced: true,
+      });
+    }
+  } catch (err) {
+    handleGeminiError("/api/compatibility/analyze", err);
+  }
+
+  await consultationTrack;
+  return res.json({ profile, reading: fallbackReading, isAiEnhanced: false });
 });
 
 // ============================================================================
