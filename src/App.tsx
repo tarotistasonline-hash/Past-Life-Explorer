@@ -1536,73 +1536,86 @@ export default function App() {
       {monetizationCfg.paywallEnabled && (
         <section
           aria-label="Panel de Desbloqueo"
-          className="w-full max-w-4xl mt-6 bg-[#0f0918]/90 border border-amber-500/35 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 z-20 text-xs font-gothic"
+          className="w-full max-w-4xl mt-8 bg-gradient-to-br from-[#120a22]/95 via-[#0c0717]/95 to-[#150c26]/95 border-2 border-amber-500/50 rounded-3xl p-5 sm:p-7 backdrop-blur-xl shadow-[0_0_50px_rgba(245,158,11,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-5 z-20 text-xs font-gothic relative overflow-hidden"
         >
+          <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
           {isCreatorOrAdmin ? (
             <>
-              <div className="space-y-1">
-                <span className="font-cinzel font-bold text-sm text-amber-200 block">
-                  Modo Creador activo · Panel de Desbloqueo
+              <div className="space-y-1.5 z-10">
+                <span className="font-cinzel font-bold text-sm sm:text-base text-amber-200 tracking-wide block flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Modo Creador Activo · Panel de Desbloqueo</span>
                 </span>
-                <p className="text-purple-300/85 text-xs leading-relaxed">
-                  Tienes acceso completo sin cobro. Tus visitantes ven las opciones de Mercado Pago (Argentina) y PayPal (USD / EUR / GBP) dentro del Panel de Desbloqueo tras{" "}
+                <p className="text-purple-200/90 text-xs sm:text-sm leading-relaxed font-gothic">
+                  Tienes acceso ilimitado sin restricciones. Tus visitantes visualizan las opciones de Mercado Pago y PayPal dentro del panel tras{" "}
                   {monetizationCfg.freeConsultationsLimit}{" "}
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "consulta gratuita en cualquier módulo del portal (Vidas Pasadas, Ouija, Carta Natal, Tarot o Kabalah)."
-                    : "consultas gratuitas combinadas entre todo tipo de consultas (Vidas Pasadas, Ouija, Carta Natal, Tarot o Kabalah)."}
+                    ? "consulta gratuita en cualquier módulo del portal."
+                    : "consultas gratuitas combinadas en todo el portal."}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsPaywallOpen(true)}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 hover:from-amber-300 hover:via-orange-400 hover:to-amber-500 text-neutral-950 border border-amber-200/70 font-cinzel font-bold text-xs transition shadow-[0_0_16px_rgba(245,158,11,0.35)] flex items-center justify-center space-x-2 cursor-pointer shrink-0"
+                className="z-15 min-h-[44px] px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-neutral-950 border border-amber-200/80 font-cinzel font-bold text-xs sm:text-sm tracking-wider uppercase transition shadow-[0_0_25px_rgba(245,158,11,0.45)] flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Abrir Panel de Desbloqueo</span>
+                <Lock className="w-4 h-4" />
+                <span>Panel de Desbloqueo</span>
               </button>
             </>
           ) : (
             <>
-              <div className="space-y-1">
-                <span className="font-cinzel font-bold text-sm text-amber-200 block">
-                  Panel de Desbloqueo · Consultas ilimitadas e instalación de App
+              <div className="space-y-1.5 z-10">
+                <span className="font-cinzel font-bold text-sm sm:text-base text-amber-200 tracking-wide block flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Acceso Completo al Portal Místico</span>
                 </span>
-                <p className="text-purple-300/85 text-xs leading-relaxed">
+                <p className="text-purple-200/90 text-xs sm:text-sm leading-relaxed font-gothic">
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "Tu primera consulta en cualquier área del portal (Vidas Pasadas, Ouija, Carta Natal, Tarot o Kabalah) es 100% gratis. Desbloquea el acceso completo con Mercado Pago o PayPal (USD / EUR / GBP)."
-                    : `Tus primeras ${monetizationCfg.freeConsultationsLimit} consultas (válidas para TODO tipo de consultas: Vidas Pasadas, Ouija, Carta Natal, Tarot y Kabalah) son 100% gratis. Desbloquea el acceso completo con Mercado Pago o PayPal (USD / EUR / GBP).`}
+                    ? "Tu primera consulta en cualquier área del portal es 100% gratuita. Desbloquea consultas ilimitadas y la instalación de la App con Mercado Pago o PayPal."
+                    : `Tus primeras ${monetizationCfg.freeConsultationsLimit} consultas en cualquier módulo son 100% gratuitas. Desbloquea acceso ilimitado y funciones exclusivas con Mercado Pago o PayPal.`}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsPaywallOpen(true)}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 hover:from-amber-300 hover:via-orange-400 hover:to-amber-500 text-neutral-950 border border-amber-200/70 font-cinzel font-bold text-xs transition shadow-[0_0_18px_rgba(245,158,11,0.4)] flex items-center justify-center space-x-2 cursor-pointer shrink-0"
+                className="z-15 min-h-[44px] px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-neutral-950 border border-amber-200/80 font-cinzel font-bold text-xs sm:text-sm tracking-wider uppercase transition shadow-[0_0_25px_rgba(245,158,11,0.45)] flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Desbloqueo</span>
+                <Lock className="w-4 h-4" />
+                <span>Desbloquear Pase</span>
               </button>
             </>
           )}
         </section>
       )}
 
-      {/* Footer with Real Visitor Counter */}
-      <footer className="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between py-4 text-[11px] font-gothic text-purple-400/70 z-20 border-t border-purple-900/30 mt-6 gap-3">
-        <div className="flex items-center space-x-3">
-          <p>{t("footerTitle")}</p>
+      {/* Editorial Mystical Footer */}
+      <footer className="w-full max-w-4xl flex flex-col md:flex-row items-center justify-between py-6 px-4 text-xs font-cinzel tracking-wider text-purple-300/80 z-20 border-t-2 border-amber-500/30 mt-8 gap-4 bg-[#0a0512]/60 rounded-2xl backdrop-blur-md">
+        <div className="flex items-center space-x-2 text-center md:text-left">
+          <span className="w-2 h-2 rounded-full bg-amber-400/80 animate-pulse" />
+          <span className="font-cinzel text-amber-200/90 font-medium">
+            {t("footerTitle")} · Portal de Vidas Pasadas & Oráculo Astral
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <div className="flex items-center space-x-1.5 text-purple-300/80">
-            <Eye className="w-3.5 h-3.5 text-purple-400" />
-            <span>
-              <strong>{visitsStats?.totalVisits !== undefined ? visitsStats.totalVisits.toLocaleString(locale) : "1"}</strong> {t("realVisits")}
+        <div className="flex flex-wrap items-center justify-center gap-5 text-xs">
+          <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-purple-950/60 border border-purple-800/50">
+            <Eye className="w-3.5 h-3.5 text-amber-300" />
+            <span className="font-gothic text-purple-100">
+              <strong className="font-mono tabular-nums text-amber-200">
+                {visitsStats?.totalVisits !== undefined ? visitsStats.totalVisits.toLocaleString(locale) : "1"}
+              </strong>{" "}
+              {t("realVisits")}
             </span>
           </div>
-          <div className="flex items-center space-x-1.5 text-emerald-300/90">
-            <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>
-              <strong>{(visitsStats?.onlineVisitors ?? 0).toLocaleString(locale)}</strong> {t("onlineNowLabel")}
+
+          <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-800/50">
+            <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="font-gothic text-emerald-100">
+              <strong className="font-mono tabular-nums text-emerald-300">
+                {(visitsStats?.onlineVisitors ?? 0).toLocaleString(locale)}
+              </strong>{" "}
+              {t("onlineNowLabel")}
             </span>
           </div>
         </div>
