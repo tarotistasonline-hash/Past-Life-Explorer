@@ -14,7 +14,7 @@ import { StarfieldBackground } from "./components/StarfieldBackground";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 import { savePastLifeToGrimorio } from "./lib/grimorioStorage";
 import { useLanguage } from "./context/LanguageContext";
-import { ShieldAlert, Eye, Sparkles, Radio, Compass, Lock, Orbit, CloudMoon, HeartHandshake, ArrowUpRight } from "lucide-react";
+import { ShieldAlert, Eye, Sparkles, Radio, Compass, Globe, Lock, Orbit, CloudMoon, HeartHandshake, ArrowUpRight } from "lucide-react";
 import { PortalModuleModal, PortalPanelId } from "./components/PortalModuleModal";
 import { audio } from "./lib/audio";
 import { isAdminSession, getAdminAuthHeaders, isAuthorizedAdmin, subscribeAdminAuth } from "./lib/adminTracking";
@@ -77,7 +77,7 @@ const getInitialVisitsStats = (): VisitsStats => {
 };
 
 export default function App() {
-  const { t, language } = useLanguage();
+  const { t, language, setLanguage, options } = useLanguage();
   const [activePortalPanel, setActivePortalPanel] = useState<PortalPanelId | null>(null);
   const [mode, setMode] = useState<BoardMode>("IDLE");
   const [spelledWord, setSpelledWord] = useState("");
@@ -814,10 +814,41 @@ export default function App() {
         </>
       )}
 
+      {/* Prominent Global Multi-language Switcher Bar */}
+      <aside aria-label={t("languageSelect")} className="w-full max-w-4xl flex items-center justify-between gap-2 px-3 py-2 mb-2.5 bg-[#100922]/95 border border-purple-500/50 rounded-2xl backdrop-blur-md shadow-[0_0_25px_rgba(168,85,247,0.25)] z-30 overflow-hidden">
+        <div className="flex items-center space-x-2 text-xs font-cinzel font-bold text-purple-200 shrink-0">
+          <Globe className="w-4 h-4 text-purple-400 animate-pulse" />
+          <span className="hidden sm:inline tracking-wider uppercase">{t("languageSelect")}:</span>
+        </div>
+        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
+          {options.map((opt) => {
+            const isSelected = opt.code === language;
+            return (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => setLanguage(opt.code)}
+                title={`${opt.nativeName} (${opt.label})`}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-cinzel transition flex items-center space-x-1.5 cursor-pointer shrink-0 ${
+                  isSelected
+                    ? "bg-purple-700 text-white font-bold border border-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.6)] scale-105"
+                    : "bg-purple-950/60 hover:bg-purple-900/80 text-purple-300/90 hover:text-white border border-purple-900/60"
+                }`}
+              >
+                <span className="text-sm leading-none">{opt.flag}</span>
+                <span className="font-semibold text-xs">{opt.nativeName}</span>
+                <span className="text-[10px] opacity-70 uppercase hidden md:inline">({opt.code})</span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
       {/* Header Bar with Atmosphere & Settings Controls */}
       <AtmosphereControls
         fogOn={fogOn}
         setFogOn={setFogOn}
+        onOpenKabbalah={() => setActivePortalPanel("CABALA")}
         onOpenPaywall={() => setIsPaywallOpen(true)}
         visitsStats={visitsStats}
       />

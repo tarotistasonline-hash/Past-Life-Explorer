@@ -8,7 +8,6 @@ import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
 import { saveSpreadToGrimorio } from "../lib/grimorioStorage";
 import { copyMysticShareText, downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
-import { recordConsultationHappened } from "../lib/monetization";
 import { getCoherentKarmicSpreadFallback } from "../lib/oracleCoherence";
 import {
   Sparkles,
@@ -112,7 +111,7 @@ export const KarmicThreeCardSpread: React.FC<KarmicThreeCardSpreadProps> = ({
       if (res.ok) {
         const data = await res.json();
         setSynthesisText(data.synthesis || generateFallbackSynthesis(card1, card2, card3, seekerName));
-        recordConsultationHappened();
+        window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
       } else {
         setSynthesisText(generateFallbackSynthesis(card1, card2, card3, seekerName));
       }

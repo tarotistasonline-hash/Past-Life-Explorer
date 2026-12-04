@@ -33,7 +33,6 @@ import { audio } from "../lib/audio";
 import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
 import { copyMysticShareText, downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
-import { recordConsultationHappened } from "../lib/monetization";
 
 export const COMPATIBILITY_STORAGE_KEY = "ouija_compatibility_saved_v1";
 
@@ -580,7 +579,7 @@ export const CompatibilityPanel: React.FC<CompatibilityPanelProps> = ({
         const data = await res.json();
         finalProfile = data.profile || localProfile;
         finalReading = data.reading || localReading;
-        recordConsultationHappened();
+        window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
       }
 
       setProfile(finalProfile);
