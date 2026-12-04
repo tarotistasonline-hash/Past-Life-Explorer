@@ -202,12 +202,19 @@ export function getFreeConsultationsUsed(): number {
   }
 }
 
+export function recordConsultationHappened(): void {
+  if (typeof window !== "undefined") {
+    fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
+  }
+}
+
 export function incrementFreeConsultationsUsed(): number {
   const next = getFreeConsultationsUsed() + 1;
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(FREE_USED_KEY, String(next));
       window.dispatchEvent(new Event("ouija_consultation_allowance_changed"));
+      recordConsultationHappened();
     } catch {
       // ignore
     }

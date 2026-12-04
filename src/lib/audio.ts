@@ -38,6 +38,12 @@ class OuijaAudioEngine {
   private cavernNodes: any[] = [];
   private isMuted: boolean = false;
   private isDroneRunning: boolean = false;
+  private xmasGain: GainNode | null = null;
+  private xmasNodes: AudioNode[] = [];
+  private xmasTimers: Array<ReturnType<typeof setInterval>> = [];
+  private xmasCleanupTimeout: ReturnType<typeof setTimeout> | null = null;
+  private isChristmasRunning: boolean = false;
+  private isChristmasDucking: boolean = false;
   private selectedAiVoice: string = (() => {
     try {
       if (typeof window !== "undefined" && window.localStorage) {
@@ -61,6 +67,7 @@ class OuijaAudioEngine {
   })();
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private keepAliveInterval: any = null;
+  private lastSynthCancelAt: number = 0;
   private voiceSettings: VoiceSettings = this.loadVoiceSettings();
 
   constructor() {
@@ -243,6 +250,12 @@ class OuijaAudioEngine {
     } else if (!muted && this.droneGain && this.ctx && this.isDroneRunning) {
       const targetVol = this.isVoiceDuckingAmbient ? 0.055 : 0.16;
       this.droneGain.gain.setTargetAtTime(targetVol, this.ctx.currentTime, 0.6);
+    }
+    if (muted && this.xmasGain && this.ctx) {
+      this.xmasGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
+    } else if (!muted && this.xmasGain && this.ctx && this.isChristmasRunning) {
+      const targetVol = this.isChristmasDucking ? 0.13 : 0.24;
+      this.xmasGain.gain.setTargetAtTime(targetVol, this.ctx.currentTime, 0.5);
     }
   }
 
@@ -496,6 +509,355 @@ class OuijaAudioEngine {
         // ignore
       }
     }, 1100);
+  }
+
+  public getIsChristmasMusicRunning(): boolean {
+    return this.isChristmasRunning;
+  }
+
+  public duckChristmasForSpeech(ducking: boolean) {
+    this.isChristmasDucking = ducking;
+    if (!this.ctx || !this.xmasGain || !this.isChristmasRunning || this.isMuted) return;
+    const targetVol = ducking ? 0.13 : 0.24;
+    this.xmasGain.gain.setTargetAtTime(targetVol, this.ctx.currentTime, 0.45);
+  }
+
+  public startChristmasMusic() {
+    this.initContext();
+    if (!this.ctx) return;
+
+    if (this.isDroneRunning) {
+      this.stopDrone();
+    }
+    if (this.isChristmasRunning) return;
+
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+
+    try {
+      if (this.xmasCleanupTimeout) {
+        clearTimeout(this.xmasCleanupTimeout);
+        this.xmasCleanupTimeout = null;
+      }
+
+      this.isChristmasRunning = true;
+      const now = this.ctx.currentTime;
+      const targetVol = this.isMuted ? 0 : (this.isChristmasDucking ? 0.13 : 0.24);
+
+      const masterGain = this.ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(targetVol, now + 0.6);
+      masterGain.connect(this.ctx.destination);
+      this.xmasGain = masterGain;
+
+      // Warm holiday string/organ pad
+      const padFilter = this.ctx.createBiquadFilter();
+      padFilter.type = "lowpass";
+      padFilter.frequency.setValueAtTime(820, now);
+      padFilter.Q.setValueAtTime(0.6, now);
+      padFilter.connect(masterGain);
+
+      const padChords: Record<string, [number, number, number]> = {
+        C: [130.81, 196.00, 329.63],   // C3, G3, E4
+        G7: [98.00, 174.61, 246.94],   // G2, F3, B3
+        F: [87.31, 174.61, 220.00],    // F2, F3, A3
+      };
+
+      const padVoices = padChords.C.map((freq, idx) => {
+        const osc = this.ctx!.createOscillator();
+        const g = this.ctx!.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(idx === 0 ? 0.22 : 0.16, now);
+        osc.connect(g);
+        g.connect(padFilter);
+        osc.start(now);
+        return osc;
+      });
+      this.xmasNodes = [...padVoices];
+
+      const setPadChord = (name: "C" | "G7" | "F") => {
+        if (!this.ctx || !this.isChristmasRunning || this.xmasGain !== masterGain) return;
+        const chord = padChords[name];
+        const t = this.ctx.currentTime;
+        padVoices.forEach((osc, i) => {
+          try {
+            osc.frequency.setTargetAtTime(chord[i], t, 0.35);
+          } catch {
+            // ignore
+          }
+        });
+      };
+
+      // "Noche de Paz" (Silent Night) celesta / music-box sequence: [freqHz, durationUnits, chord]
+      const N: Record<string, number> = {
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+        G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+      };
+      const melody: Array<{ f: number; u: number; c?: "C" | "G7" | "F"; bell?: boolean }> = [
+        { f: N.G4, u: 3, c: "C", bell: true }, { f: N.A4, u: 1 }, { f: N.G4, u: 2 }, { f: N.E4, u: 6, bell: true },
+        { f: N.G4, u: 3, c: "C", bell: true }, { f: N.A4, u: 1 }, { f: N.G4, u: 2 }, { f: N.E4, u: 6, bell: true },
+        { f: N.D5, u: 4, c: "G7", bell: true }, { f: N.D5, u: 2 }, { f: N.B4, u: 6, bell: true },
+        { f: N.C5, u: 4, c: "C", bell: true }, { f: N.C5, u: 2 }, { f: N.G4, u: 6, bell: true },
+        { f: N.A4, u: 4, c: "F", bell: true }, { f: N.A4, u: 2 }, { f: N.C5, u: 3 }, { f: N.B4, u: 1 }, { f: N.A4, u: 2 },
+        { f: N.G4, u: 3, c: "C", bell: true }, { f: N.A4, u: 1 }, { f: N.G4, u: 2 }, { f: N.E4, u: 6, bell: true },
+        { f: N.A4, u: 4, c: "F", bell: true }, { f: N.A4, u: 2 }, { f: N.C5, u: 3 }, { f: N.B4, u: 1 }, { f: N.A4, u: 2 },
+        { f: N.G4, u: 3, c: "C", bell: true }, { f: N.A4, u: 1 }, { f: N.G4, u: 2 }, { f: N.E4, u: 6, bell: true },
+        { f: N.D5, u: 4, c: "G7", bell: true }, { f: N.D5, u: 2 }, { f: N.F5, u: 3 }, { f: N.D5, u: 1 }, { f: N.B4, u: 2 },
+        { f: N.C5, u: 6, c: "C", bell: true }, { f: N.E5, u: 6, bell: true },
+        { f: N.C5, u: 2, c: "C" }, { f: N.G4, u: 2 }, { f: N.E4, u: 2 }, { f: N.G4, u: 3, c: "G7", bell: true }, { f: N.F4, u: 1 }, { f: N.D4, u: 2 },
+        { f: N.C4, u: 8, c: "C", bell: true },
+      ];
+
+      const playCelestaNote = (freq: number, durSec: number, withSleighBell = false) => {
+        if (!this.ctx || !this.isChristmasRunning || this.isMuted || this.xmasGain !== masterGain) return;
+        if (this.ctx.state !== "running") return;
+
+        const t = this.ctx.currentTime;
+        const bodyOsc = this.ctx.createOscillator();
+        const overtoneOsc = this.ctx.createOscillator();
+        const sparkleOsc = this.ctx.createOscillator();
+
+        const bodyGain = this.ctx.createGain();
+        const overtoneGain = this.ctx.createGain();
+        const sparkleGain = this.ctx.createGain();
+
+        bodyOsc.type = "sine";
+        bodyOsc.frequency.setValueAtTime(freq, t);
+
+        overtoneOsc.type = "sine";
+        overtoneOsc.frequency.setValueAtTime(freq * 2, t);
+
+        sparkleOsc.type = "triangle";
+        sparkleOsc.frequency.setValueAtTime(freq * 3, t);
+
+        const release = Math.max(0.85, Math.min(2.6, durSec * 1.15));
+        bodyGain.gain.setValueAtTime(0.0001, t);
+        bodyGain.gain.linearRampToValueAtTime(0.42, t + 0.015);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + release);
+
+        overtoneGain.gain.setValueAtTime(0.0001, t);
+        overtoneGain.gain.linearRampToValueAtTime(0.18, t + 0.01);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, t + release * 0.65);
+
+        sparkleGain.gain.setValueAtTime(0.0001, t);
+        sparkleGain.gain.linearRampToValueAtTime(0.05, t + 0.008);
+        sparkleGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+
+        bodyOsc.connect(bodyGain);
+        overtoneOsc.connect(overtoneGain);
+        sparkleOsc.connect(sparkleGain);
+        bodyGain.connect(masterGain);
+        overtoneGain.connect(masterGain);
+        sparkleGain.connect(masterGain);
+
+        bodyOsc.start(t);
+        overtoneOsc.start(t);
+        sparkleOsc.start(t);
+        bodyOsc.stop(t + release + 0.05);
+        overtoneOsc.stop(t + release * 0.7);
+        sparkleOsc.stop(t + 0.4);
+
+        if (withSleighBell) {
+          // Subtle high crystalline sleigh-bell shimmer
+          [3520, 4698].forEach((bFreq, bi) => {
+            if (!this.ctx) return;
+            const bOsc = this.ctx.createOscillator();
+            const bGain = this.ctx.createGain();
+            bOsc.type = "sine";
+            bOsc.frequency.setValueAtTime(bFreq, t + bi * 0.03);
+            bGain.gain.setValueAtTime(0.0001, t + bi * 0.03);
+            bGain.gain.linearRampToValueAtTime(0.04, t + bi * 0.03 + 0.006);
+            bGain.gain.exponentialRampToValueAtTime(0.0001, t + bi * 0.03 + 0.28);
+            bOsc.connect(bGain);
+            bGain.connect(masterGain);
+            bOsc.start(t + bi * 0.03);
+            bOsc.stop(t + bi * 0.03 + 0.3);
+          });
+        }
+      };
+
+      const unitMs = 310;
+      let stepIndex = 0;
+      let nextStepTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const scheduleNextNote = () => {
+        if (!this.isChristmasRunning || this.xmasGain !== masterGain) return;
+        const item = melody[stepIndex];
+        stepIndex = (stepIndex + 1) % melody.length;
+
+        if (item.c) setPadChord(item.c);
+        playCelestaNote(item.f, (item.u * unitMs) / 1000, Boolean(item.bell));
+
+        nextStepTimer = setTimeout(scheduleNextNote, item.u * unitMs);
+        this.xmasTimers = [nextStepTimer as unknown as ReturnType<typeof setInterval>];
+      };
+
+      nextStepTimer = setTimeout(scheduleNextNote, 80);
+      this.xmasTimers = [nextStepTimer as unknown as ReturnType<typeof setInterval>];
+    } catch (e) {
+      console.warn("Christmas music start error:", e);
+    }
+  }
+
+  public stopChristmasMusic() {
+    this.isChristmasRunning = false;
+    this.isChristmasDucking = false;
+    this.xmasTimers.forEach((timer) => {
+      clearInterval(timer);
+      clearTimeout(timer as unknown as ReturnType<typeof setTimeout>);
+    });
+    this.xmasTimers = [];
+
+    if (!this.ctx || !this.xmasGain) return;
+    const now = this.ctx.currentTime;
+    const gainToStop = this.xmasGain;
+    const nodesToStop = [...this.xmasNodes];
+    this.xmasGain = null;
+    this.xmasNodes = [];
+
+    try {
+      gainToStop.gain.cancelScheduledValues(now);
+      gainToStop.gain.setValueAtTime(Math.max(0.0001, gainToStop.gain.value), now);
+      gainToStop.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    } catch {
+      // ignore
+    }
+
+    this.xmasCleanupTimeout = setTimeout(() => {
+      nodesToStop.forEach((node) => {
+        try {
+          if ("stop" in node && typeof (node as OscillatorNode).stop === "function") {
+            (node as OscillatorNode).stop();
+          }
+          node.disconnect();
+        } catch {
+          // ignore
+        }
+      });
+      try {
+        gainToStop.disconnect();
+      } catch {
+        // ignore
+      }
+    }, 800);
+  }
+
+  public stopChristmasExperience() {
+    this.stopSpeech();
+    this.stopChristmasMusic();
+  }
+
+  public playChristmasBlessing(
+    lang: string = "es",
+    onStart?: () => void,
+    onEnd?: () => void
+  ): void {
+    if (typeof window === "undefined") return;
+    this.stopSpeech();
+    this.initContext();
+
+    if (this.isMuted) {
+      onEnd?.();
+      return;
+    }
+
+    this.duckChristmasForSpeech(true);
+    this.startChristmasMusic();
+
+    const texts: Record<string, string> = {
+      es: "¡Feliz Navidad y Felices Fiestas! Las luces vigilantes y destellantes del Arbolito Místico brillan sobre tu alma. Que esta Navidad colme tu camino de claridad akáshica, paz, infinita abundancia y amor verdadero.",
+      en: "Merry Christmas and Happy Holidays! The vigilant lights of the mystical Christmas Tree shine upon your soul. May this holiday season fill your journey with Akashic clarity, peace, infinite abundance, and true love.",
+      pt: "Feliz Natal e Boas Festas! As luzes vigilantes da Árvore Mística brilham sobre a sua alma. Que este Natal encha o seu caminho de clareza akáshica, paz, abundância infinita e amor verdadeiro.",
+      fr: "Joyeux Noël et Bonnes Fêtes ! Les lumières vigilantes de l'Arbre Mystique brillent sur votre âme. Que ce Noël remplisse votre chemin de clarté akashique, de paix, d'abondance infinie et d'amour véritable.",
+      it: "Buon Natale e Buone Feste! Le luci vigilanti dell'Albero Mistico brillano sulla tua anima. Che questo Natale colmi il tuo cammino di chiarezza akashica, pace, infinita abbondanza e vero amore.",
+      de: "Frohe Weihnachten und Schöne Feiertage! Die wachsamen Lichter des mystischen Weihnachtsbaums leuchten über deiner Seele. Möge diese Weihnachtszeit deinen Weg mit Akasha-Klarheit, Frieden, unendlicher Fülle und wahrer Liebe erfüllen.",
+    };
+
+    const normLang = (lang || "es").toLowerCase();
+    const blessingText = texts[normLang] || texts.es;
+    const playbackId = ++this.currentPlaybackId;
+
+    const speakImmediate = () => {
+      if (playbackId !== this.currentPlaybackId) return;
+      this.speakSpiritTextFallback(
+        blessingText,
+        () => {
+          this.duckChristmasForSpeech(true);
+          onStart?.();
+        },
+        () => {
+          this.duckChristmasForSpeech(false);
+          onEnd?.();
+        },
+        normLang,
+        playbackId,
+        true
+      );
+    };
+
+    const domXmas = document.getElementById("ouija-christmas-audio") as HTMLAudioElement | null;
+    const expectedQuery = `lang=${encodeURIComponent(normLang)}&voice=Fenrir`;
+    const isSameSource = Boolean(domXmas && domXmas.src && domXmas.src.includes(expectedQuery));
+    const hasPreloadFailed = Boolean(
+      domXmas &&
+      isSameSource &&
+      (domXmas.error !== null || domXmas.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)
+    );
+
+    if (domXmas && !hasPreloadFailed) {
+      if (!isSameSource) {
+        domXmas.src = `/api/christmas-audio?${expectedQuery}`;
+      }
+      domXmas.currentTime = 0;
+      domXmas.volume = 1.0;
+      this.currentAudioElement = domXmas;
+
+      let fellBack = false;
+      const fallbackOnce = () => {
+        if (fellBack || playbackId !== this.currentPlaybackId) return;
+        fellBack = true;
+        if (this.currentAudioElement === domXmas) {
+          this.currentAudioElement = null;
+        }
+        speakImmediate();
+      };
+
+      domXmas.onplay = () => {
+        if (playbackId !== this.currentPlaybackId || fellBack) {
+          domXmas.pause();
+          return;
+        }
+        this.duckChristmasForSpeech(true);
+        onStart?.();
+      };
+
+      domXmas.onended = () => {
+        if (playbackId !== this.currentPlaybackId) return;
+        if (this.currentAudioElement === domXmas) {
+          this.currentAudioElement = null;
+        }
+        this.duckChristmasForSpeech(false);
+        onEnd?.();
+      };
+
+      domXmas.onerror = fallbackOnce;
+
+      try {
+        const p = domXmas.play();
+        if (p !== undefined) {
+          p.catch(fallbackOnce);
+        }
+      } catch {
+        fallbackOnce();
+      }
+      return;
+    }
+
+    // Immediate synchronous deep-male Web Speech fallback inside tap gesture
+    speakImmediate();
   }
 
   public playWoodSlide() {
@@ -1376,7 +1738,8 @@ class OuijaAudioEngine {
     onStart?: () => void,
     onEnd?: () => void,
     targetLang: string = "es",
-    originPlaybackId?: number
+    originPlaybackId?: number,
+    skipCavern: boolean = false
   ) {
     if (this.isMuted) {
       if (onEnd) onEnd();
@@ -1408,22 +1771,33 @@ class OuijaAudioEngine {
     try {
       const synth = window.speechSynthesis;
       if (synth.paused) synth.resume();
-      if (synth.speaking || synth.pending) {
+      const wasActive = synth.speaking || synth.pending;
+      if (wasActive) {
         synth.cancel();
+        this.lastSynthCancelAt = Date.now();
       }
+
+      const bcp47Map: Record<string, string> = {
+        es: "es-ES",
+        en: "en-US",
+        pt: "pt-BR",
+        fr: "fr-FR",
+        it: "it-IT",
+        de: "de-DE",
+      };
+      const fallbackLangTag = bcp47Map[targetLang.slice(0, 2).toLowerCase()] || targetLang;
 
       const utterance = new SpeechSynthesisUtterance(safeText);
       const voiceDetails = this.getSolemnVoiceDetails(targetLang);
 
       if (voiceDetails.voice) {
         utterance.voice = voiceDetails.voice;
-        utterance.lang = voiceDetails.voice.lang || targetLang;
+        utterance.lang = voiceDetails.voice.lang || fallbackLangTag;
       } else {
-        utterance.lang = targetLang;
+        utterance.lang = fallbackLangTag;
       }
 
-      // If a verified deep male voice is available, 0.82 provides a solemn, ceremonial baritone.
-      // If a browser fallback or female default voice is active, 0.65 shifts it into a deep, grave, and otherworldly tone.
+      // Solemn deep male baritone voice matching the site's male narrator
       utterance.pitch = voiceDetails.isMaleVoice ? 0.82 : 0.65;
       utterance.rate = 0.86;
       utterance.volume = 1.0;
@@ -1437,7 +1811,9 @@ class OuijaAudioEngine {
         }
         this.activeUtterance = null;
         if (playbackId === this.currentPlaybackId) {
-          this.stopCavernResonance();
+          if (!skipCavern) {
+            this.stopCavernResonance();
+          }
           window.dispatchEvent(new CustomEvent("ouija_voice_state", { detail: { isSpeaking: false } }));
           if (onEnd) onEnd();
         }
@@ -1448,7 +1824,9 @@ class OuijaAudioEngine {
           synth.cancel();
           return;
         }
-        this.startCavernResonance();
+        if (!skipCavern) {
+          this.startCavernResonance();
+        }
         window.dispatchEvent(new CustomEvent("ouija_voice_state", { detail: { isSpeaking: true, label: "Voz de Ultratumba" } }));
         if (onStart) onStart();
       };
@@ -1470,9 +1848,19 @@ class OuijaAudioEngine {
         }
       }, 2500);
 
-      synth.speak(utterance);
+      if (wasActive || Date.now() - this.lastSynthCancelAt < 90) {
+        setTimeout(() => {
+          if (playbackId === this.currentPlaybackId) {
+            synth.speak(utterance);
+          }
+        }, 70);
+      } else {
+        synth.speak(utterance);
+      }
     } catch {
-      this.stopCavernResonance();
+      if (!skipCavern) {
+        this.stopCavernResonance();
+      }
       window.dispatchEvent(new CustomEvent("ouija_voice_state", { detail: { isSpeaking: false } }));
       if (onEnd) onEnd();
     }
@@ -1499,6 +1887,9 @@ class OuijaAudioEngine {
     const domWelcome = typeof document !== "undefined"
       ? (document.getElementById("ouija-welcome-audio") as HTMLAudioElement | null)
       : null;
+    const domXmas = typeof document !== "undefined"
+      ? (document.getElementById("ouija-christmas-audio") as HTMLAudioElement | null)
+      : null;
 
     if (domWelcome) {
       try {
@@ -1507,7 +1898,14 @@ class OuijaAudioEngine {
       } catch {}
     }
 
-    if (this.currentAudioElement && this.currentAudioElement !== domWelcome) {
+    if (domXmas) {
+      try {
+        domXmas.pause();
+        domXmas.currentTime = 0;
+      } catch {}
+    }
+
+    if (this.currentAudioElement && this.currentAudioElement !== domWelcome && this.currentAudioElement !== domXmas) {
       try {
         this.currentAudioElement.pause();
         this.currentAudioElement.onplay = null;
@@ -1524,7 +1922,10 @@ class OuijaAudioEngine {
 
     if (typeof window !== "undefined" && 'speechSynthesis' in window) {
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          this.lastSynthCancelAt = Date.now();
+        }
       } catch {
         // ignore
       }

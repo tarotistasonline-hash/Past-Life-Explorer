@@ -44,6 +44,28 @@ export const AtmosphereControls: React.FC<AtmosphereControlsProps> = ({
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [showClearHistoryModal, setShowClearHistoryModal] = useState(false);
   const [historyClearedBanner, setHistoryClearedBanner] = useState(false);
+  const [showXmasModal, setShowXmasModal] = useState(false);
+
+  const openXmasModal = () => {
+    triggerHaptic(HAPTIC_PATTERNS.click);
+    if (isAudioMuted) {
+      setIsAudioMuted(false);
+      audio.setMuted(false);
+    }
+    setShowXmasModal(true);
+    audio.playChristmasBlessing(language);
+  };
+
+  const closeXmasModal = () => {
+    audio.stopChristmasExperience();
+    setShowXmasModal(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      audio.stopChristmasExperience();
+    };
+  }, []);
 
   useEffect(() => {
     const handleDroneChange = (e: any) => {
@@ -209,6 +231,21 @@ export const AtmosphereControls: React.FC<AtmosphereControlsProps> = ({
 
           {/* Moon Phase Real-time Widget */}
           <MoonPhaseWidget />
+
+          {/* Christmas Tree Festive Widget with Vigilant Glowing Lights */}
+          <button
+            type="button"
+            onClick={openXmasModal}
+            title="Arbolito Místico de Navidad con Luces Vigilantes"
+            className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-950/90 via-red-950/80 to-emerald-950/90 border border-emerald-500/60 hover:border-amber-400 text-amber-200 text-xs font-gothic shadow-[0_0_15px_rgba(16,185,129,0.35)] transition cursor-pointer animate-pulse"
+          >
+            <span className="text-sm select-none">🎄</span>
+            <span className="font-cinzel font-semibold hidden md:inline text-amber-100">Navidad</span>
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
+          </button>
 
           {/* Kabalah Trigger */}
           {onOpenKabbalah && (
@@ -637,6 +674,38 @@ export const AtmosphereControls: React.FC<AtmosphereControlsProps> = ({
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Christmas Tree Blessing Overlay (Voice + Music Only, No Written Message) */}
+      {showXmasModal && (
+        <div
+          onClick={closeXmasModal}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs p-8 bg-gradient-to-b from-emerald-950/95 via-[#0c0816] to-purple-950/95 border-2 border-emerald-500/60 rounded-3xl shadow-[0_0_45px_rgba(16,185,129,0.45)] relative flex flex-col items-center justify-center space-y-5"
+          >
+            <button
+              type="button"
+              onClick={closeXmasModal}
+              aria-label="Cerrar"
+              className="absolute top-3.5 right-3.5 p-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 text-purple-200 transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-emerald-900/60 border-2 border-emerald-400 text-5xl shadow-[0_0_30px_rgba(16,185,129,0.75)] animate-pulse">
+              🎄
+            </div>
+            <div className="flex justify-center gap-3">
+              <span className="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+              <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="w-3 h-3 rounded-full bg-amber-300 animate-ping"></span>
+              <span className="w-3 h-3 rounded-full bg-red-400 animate-pulse"></span>
+              <span className="w-3 h-3 rounded-full bg-emerald-300 animate-ping"></span>
+            </div>
           </div>
         </div>
       )}

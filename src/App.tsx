@@ -28,6 +28,7 @@ import {
   getRemainingFreeConsultations,
   incrementFreeConsultationsUsed,
   isConsultationPassUnlocked,
+  recordConsultationHappened,
   PendingConsultation,
   savePendingConsultation,
   getPendingConsultation,
@@ -497,8 +498,12 @@ export default function App() {
         setCurrentPastLife(json.pastLifeDetails);
         setSpelledWord(json.spelledWord || "VIDA PASADA");
         setMode("SPELLING");
-        if (!adminBypass && !isConsultationPassUnlocked(monetizationCfg)) {
-          incrementFreeConsultationsUsed();
+        if (!adminBypass) {
+          if (!isConsultationPassUnlocked(monetizationCfg)) {
+            incrementFreeConsultationsUsed();
+          } else {
+            recordConsultationHappened();
+          }
         }
         fetchVisitsStats();
       } catch (err: unknown) {
@@ -572,8 +577,12 @@ export default function App() {
         setCurrentSpiritResponse(normalized);
         setSpelledWord(normalized.spelledWord);
         setMode("SPELLING");
-        if (!adminBypass && !isConsultationPassUnlocked(monetizationCfg)) {
-          incrementFreeConsultationsUsed();
+        if (!adminBypass) {
+          if (!isConsultationPassUnlocked(monetizationCfg)) {
+            incrementFreeConsultationsUsed();
+          } else {
+            recordConsultationHappened();
+          }
         }
         fetchVisitsStats();
       } catch (err: unknown) {

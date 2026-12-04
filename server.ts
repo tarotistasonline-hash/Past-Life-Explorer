@@ -1056,6 +1056,25 @@ function getAIClient() {
   });
 }
 
+function getTTSClient() {
+  if (Date.now() < aiAuthCooldownUntil) {
+    return null;
+  }
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (isInvalidGeminiApiKeyFormat(apiKey)) {
+    return null;
+  }
+  return new GoogleGenAI({
+    apiKey,
+    apiVersion: "v1beta",
+    httpOptions: {
+      headers: {
+        "User-Agent": "aistudio-build",
+      },
+    },
+  });
+}
+
 // Language map helper
 function getLanguageName(lang?: string): string {
   switch (lang?.toLowerCase()) {
@@ -1167,11 +1186,11 @@ async function generateAndCacheTTS(
     return null;
   }
 
-  const ai = getAIClient();
-  if (!ai) return null;
+  const ttsAi = getTTSClient();
+  if (!ttsAi) return null;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await ttsAi.models.generateContent({
       model: "gemini-3.8-flash-lite-tts",
       contents: [{
         role: "user",
@@ -1264,6 +1283,43 @@ app.get("/api/welcome-audio", async (req, res) => {
     if (!result || !result.audioData) {
       // Fallback to pre-cached Spanish welcome audio
       result = await generateAndCacheTTS(WELCOME_TEXTS.es, "Fenrir", "es");
+    }
+
+    if (!result || !result.audioData) {
+      return res.status(204).end();
+    }
+
+    const audioBuffer = Buffer.from(result.audioData, "base64");
+    res.setHeader("Content-Type", result.mimeType || "audio/wav");
+    res.setHeader("Content-Length", audioBuffer.length);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.end(audioBuffer);
+  } catch (err: any) {
+    return res.status(204).end();
+  }
+});
+
+// Christmas Blessing narration texts per language
+const CHRISTMAS_BLESSING_TEXTS: Record<string, string> = {
+  es: "¡Feliz Navidad y Felices Fiestas! Las luces vigilantes y destellantes del Arbolito Místico brillan sobre tu alma. Que esta Navidad colme tu camino de claridad akáshica, paz, infinita abundancia y amor verdadero.",
+  en: "Merry Christmas and Happy Holidays! The vigilant lights of the mystical Christmas Tree shine upon your soul. May this holiday season fill your journey with Akashic clarity, peace, infinite abundance, and true love.",
+  pt: "Feliz Natal e Boas Festas! As luzes vigilantes da Árvore Mística brilham sobre a sua alma. Que este Natal encha o seu caminho de clareza akáshica, paz, abundância infinita e amor verdadeiro.",
+  fr: "Joyeux Noël et Bonnes Fêtes ! Les lumières vigilantes de l'Arbre Mystique brillent sur votre âme. Que ce Noël remplisse votre chemin de clarté akashique, de paix, d'abondance infinie et d'amour véritable.",
+  it: "Buon Natale e Buone Feste! Le luci vigilanti dell'Albero Mistico brillano sulla tua anima. Che questo Natale colmi il tuo cammino di chiarezza akashica, pace, infinita abbondanza e vero amore.",
+  de: "Frohe Weihnachten und Schöne Feiertage! Die wachsamen Lichter des mystischen Weihnachtsbaums leuchten über deiner Seele. Möge diese Weihnachtszeit deinen Weg mit Akasha-Klarheit, Frieden, unendlicher Fülle und wahrer Liebe erfüllen.",
+};
+
+// Direct Audio Stream endpoint for spoken Christmas blessing
+app.get("/api/christmas-audio", async (req, res) => {
+  try {
+    const lang = String(req.query.lang || "es").toLowerCase();
+    const voice = String(req.query.voice || "Fenrir");
+    const chosenVoice = ["Fenrir", "Puck", "Charon"].includes(voice) ? voice : "Fenrir";
+    const text = CHRISTMAS_BLESSING_TEXTS[lang] || CHRISTMAS_BLESSING_TEXTS.es;
+
+    let result = await generateAndCacheTTS(text, chosenVoice, lang);
+    if (!result || !result.audioData) {
+      result = await generateAndCacheTTS(CHRISTMAS_BLESSING_TEXTS.es, "Fenrir", "es");
     }
 
     if (!result || !result.audioData) {
