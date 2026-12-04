@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getAdminAuthHeaders } from "./adminTracking";
+import { getAdminAuthHeaders, isAdminSession } from "./adminTracking";
 
 export const DEFAULT_MP_LINK = "https://mpago.la/2cv7Gii";
 
@@ -204,7 +204,20 @@ export function getFreeConsultationsUsed(): number {
 
 export function recordConsultationHappened(): void {
   if (typeof window !== "undefined") {
-    fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
+    const adminExclude = isAdminSession();
+    getAdminAuthHeaders().then(authHeaders => {
+      fetch("/api/visits/consultation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
+        body: JSON.stringify({ isAdmin: adminExclude }),
+      }).catch(() => {});
+    }).catch(() => {
+      fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
+    });
+    window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
   }
 }
 

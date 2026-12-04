@@ -254,17 +254,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
     }, 700);
   };
 
-  const tryConsumeTarotConsultation = (): boolean => {
-    if (isPaywallEnabled && !isCreatorUnlimited && !isPassUnlocked && remainingFree <= 0) {
-      onOpenPaywall?.();
-      return false;
-    }
-    if (!isCreatorUnlimited && !isPassUnlocked) {
-      onConsumeFreeConsultation?.();
-    }
-    return true;
-  };
-
   const recordClientTarotConsultation = async () => {
     try {
       const adminExclude = isAdminSession();
@@ -285,7 +274,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
   const handleShuffleDeck = () => {
     if (isShuffling) return;
-    if (!tryConsumeTarotConsultation()) return;
     void recordClientTarotConsultation();
     audio.fadeOutForSelection();
     audio.primeSpeech();
@@ -314,7 +302,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
   const handleDrawPersonalCard = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (isShuffling || isDrawing) return;
-    if (!tryConsumeTarotConsultation()) return;
     audio.fadeOutForSelection();
     audio.primeSpeech();
     setIsDrawing(true);
@@ -451,7 +438,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
   const handleSelectCardFromDeck = (card: DailyArcana): boolean => {
     if (isShuffling) return false;
-    if (!tryConsumeTarotConsultation()) return false;
     void recordClientTarotConsultation();
     const localized = getLocalizedArcana(card, language);
     audio.fadeOutForSelection();
@@ -536,9 +522,14 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
             <Compass className="w-5 h-5 animate-spin-slow" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-cinzel font-bold text-amber-200 tracking-wide">
-              {t("tarotTitle")}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-cinzel font-bold text-amber-200 tracking-wide">
+                {t("tarotTitle")}
+              </h2>
+              <span className="text-[10px] font-cinzel font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-500/45">
+                {language === "en" ? "Daily Arcana Always Free" : "Arcano del día siempre gratis"}
+              </span>
+            </div>
             <p className="text-xs text-purple-300/80 font-gothic">
               {cosmicDateStr || t("tarotSubtitle")}
             </p>
@@ -1181,8 +1172,8 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
               <>
                 <span className="text-purple-300/85">
                   {language === "en"
-                    ? `Free consultations remaining (valid for all portal readings): ${remainingFree} of ${freeLimit}`
-                    : `Consultas gratuitas disponibles (para todo tipo de consultas): ${remainingFree} de ${freeLimit}`}
+                    ? `Daily Arcana is always free · Shared promo studies left (3-Card Spread, Kabalah, Dreams, Compatibility, Natal Chart & Past Lives): ${remainingFree} of ${freeLimit}`
+                    : `El Arcano del Día siempre es gratis · Estudios gratuitos combinables disponibles (Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal y Vidas Pasadas): ${remainingFree} de ${freeLimit}`}
                 </span>
                 <button
                   type="button"
@@ -1199,8 +1190,8 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                   <span>
                     {language === "en"
-                      ? `Free consultations used (${freeLimit}/${freeLimit})`
-                      : `Consultas gratuitas agotadas (${freeLimit}/${freeLimit})`}
+                      ? `Daily Arcana remains free · Promo free studies used (${freeLimit}/${freeLimit})`
+                      : `El Arcano del Día sigue siendo gratis · Estudios gratuitos de la promo agotados (${freeLimit}/${freeLimit})`}
                   </span>
                 </span>
                 <button

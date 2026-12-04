@@ -495,16 +495,16 @@ export const SpiritOracleForm: React.FC<SpiritOracleFormProps> = ({
               <>
                 <span className="text-purple-300/85">
                   {language === "es"
-                    ? `Consultas gratuitas disponibles (para todo tipo de consultas): ${remainingFree} de ${freeLimit}`
+                    ? `Estudios gratuitos disponibles (combinables entre Vidas Pasadas, Kabalah, Sueños, Compatibilidad, Carta Natal y 3 Cartas; Arcano del día gratis): ${remainingFree} de ${freeLimit}`
                     : language === "pt"
-                    ? `Consultas gratuitas disponíveis (para todo tipo de consulta): ${remainingFree} de ${freeLimit}`
+                    ? `Estudos gratuitos disponíveis (combináveis no portal; Arcano do dia sempre grátis): ${remainingFree} de ${freeLimit}`
                     : language === "fr"
-                    ? `Consultations gratuites restantes (tous types confondus) : ${remainingFree} sur ${freeLimit}`
+                    ? `Études gratuites restantes (combinables sur le portail ; Arcane du jour toujours gratuit) : ${remainingFree} sur ${freeLimit}`
                     : language === "it"
-                    ? `Consulti gratuiti disponibili (per ogni tipo di consulto): ${remainingFree} su ${freeLimit}`
+                    ? `Studi gratuiti disponibili (combinabili nel portale; Arcano del giorno sempre gratis): ${remainingFree} su ${freeLimit}`
                     : language === "de"
-                    ? `Kostenlose Abfragen übrig (für alle Abfragearten): ${remainingFree} von ${freeLimit}`
-                    : `Free consultations remaining (valid for all portal readings): ${remainingFree} of ${freeLimit}`}
+                    ? `Gratis-Studien übrig (im Portal kombinierbar; Tagesarkana immer gratis): ${remainingFree} von ${freeLimit}`
+                    : `Free studies remaining (combinable across Past Lives, Kabalah, Dreams, Compatibility, Natal Chart & 3-Card Tarot; Daily Arcana always free): ${remainingFree} of ${freeLimit}`}
                 </span>
                 <button
                   type="button"
@@ -521,16 +521,16 @@ export const SpiritOracleForm: React.FC<SpiritOracleFormProps> = ({
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                   <span>
                     {language === "es"
-                      ? `Consultas gratuitas agotadas (${freeLimit}/${freeLimit})`
+                      ? `Estudios gratuitos agotados (${freeLimit}/${freeLimit}) · Arcano del día siempre gratis`
                       : language === "pt"
-                      ? `Consultas gratuitas usadas (${freeLimit}/${freeLimit})`
+                      ? `Estudos gratuitos usados (${freeLimit}/${freeLimit})`
                       : language === "fr"
-                      ? `Consultations gratuites épuisées (${freeLimit}/${freeLimit})`
+                      ? `Études gratuites épuisées (${freeLimit}/${freeLimit})`
                       : language === "it"
-                      ? `Consulti gratuiti esauriti (${freeLimit}/${freeLimit})`
+                      ? `Studi gratuiti esauriti (${freeLimit}/${freeLimit})`
                       : language === "de"
-                      ? `Kostenlose Abfragen aufgebraucht (${freeLimit}/${freeLimit})`
-                      : `Free consultations used (${freeLimit}/${freeLimit})`}
+                      ? `Gratis-Studien aufgebraucht (${freeLimit}/${freeLimit})`
+                      : `Free studies used (${freeLimit}/${freeLimit}) · Daily Arcana always free`}
                   </span>
                 </span>
                 <button

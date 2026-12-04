@@ -36,6 +36,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { audio } from "../lib/audio";
 import { downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
+import { recordConsultationHappened } from "../lib/monetization";
 import natalChartBgImg from "../assets/images/natal_chart_bg_1795566263288.jpg";
 
 export interface NatalRequestPayload {
@@ -385,7 +386,7 @@ export const NatalChartSection: React.FC<NatalChartSectionProps> = ({
         window.clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
-          window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
+          recordConsultationHappened();
           if (data?.reading) {
             finalReading = {
               ...localReading,
@@ -1305,8 +1306,8 @@ export const NatalChartSection: React.FC<NatalChartSectionProps> = ({
               <>
                 <span className="text-purple-300/85">
                   {language === "en"
-                    ? `Free consultations remaining (valid for all portal readings): ${remainingFree} of ${freeLimit}`
-                    : `Consultas gratuitas disponibles (para todo tipo de consultas): ${remainingFree} de ${freeLimit}`}
+                    ? `Free studies remaining (combinable across Natal Chart, Kabalah, Dreams, Compatibility, Past Lives & 3-Card Tarot): ${remainingFree} of ${freeLimit}`
+                    : `Estudios gratuitos disponibles (combinables entre Carta Natal, Kabalah, Sueños, Compatibilidad, Vidas Pasadas y 3 Cartas): ${remainingFree} de ${freeLimit}`}
                 </span>
                 <button
                   type="button"
@@ -1323,8 +1324,8 @@ export const NatalChartSection: React.FC<NatalChartSectionProps> = ({
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                   <span>
                     {language === "en"
-                      ? `Free consultations used (${freeLimit}/${freeLimit})`
-                      : `Consultas gratuitas agotadas (${freeLimit}/${freeLimit})`}
+                      ? `Free promo studies used (${freeLimit}/${freeLimit})`
+                      : `Estudios gratuitos de la promo agotados (${freeLimit}/${freeLimit})`}
                   </span>
                 </span>
                 <button

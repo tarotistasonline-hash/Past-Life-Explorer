@@ -33,6 +33,7 @@ import { audio } from "../lib/audio";
 import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
 import { copyMysticShareText, downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
+import { recordConsultationHappened } from "../lib/monetization";
 
 export const COMPATIBILITY_STORAGE_KEY = "ouija_compatibility_saved_v1";
 
@@ -112,7 +113,7 @@ const COPY: Record<SupportedLanguage, CompatibilityCopy> = {
     submitBtn: "Analizar Compatibilidad",
     calculatingBtn: "Calculando sinastría y vibración...",
     unlockBtn: "Desbloquear Consultas Ilimitadas",
-    quotaLabel: "consultas gratis",
+    quotaLabel: "estudios gratis",
     resetBtn: "Nueva comparación",
     speakBtn: "Escuchar lectura",
     stopSpeakBtn: "Detener voz",
@@ -158,7 +159,7 @@ const COPY: Record<SupportedLanguage, CompatibilityCopy> = {
     submitBtn: "Analyze Compatibility",
     calculatingBtn: "Calculating synastry & vibration...",
     unlockBtn: "Unlock Unlimited Readings",
-    quotaLabel: "free readings",
+    quotaLabel: "free studies",
     resetBtn: "New comparison",
     speakBtn: "Listen",
     stopSpeakBtn: "Stop voice",
@@ -203,7 +204,7 @@ const COPY: Record<SupportedLanguage, CompatibilityCopy> = {
     submitBtn: "Analisar Compatibilidade",
     calculatingBtn: "Calculando sinastria...",
     unlockBtn: "Desbloquear Consultas Ilimitadas",
-    quotaLabel: "consultas grátis",
+    quotaLabel: "estudos grátis",
     resetBtn: "Nova comparação",
     speakBtn: "Ouvir",
     stopSpeakBtn: "Parar voz",
@@ -248,7 +249,7 @@ const COPY: Record<SupportedLanguage, CompatibilityCopy> = {
     submitBtn: "Analyser la Compatibilité",
     calculatingBtn: "Calcul de la synastrie...",
     unlockBtn: "Débloquer l'accès illimité",
-    quotaLabel: "lectures gratuites",
+    quotaLabel: "études gratuites",
     resetBtn: "Nouvelle comparaison",
     speakBtn: "Écouter",
     stopSpeakBtn: "Arrêter la voix",
@@ -293,7 +294,7 @@ const COPY: Record<SupportedLanguage, CompatibilityCopy> = {
     submitBtn: "Analizza Compatibilità",
     calculatingBtn: "Calcolo sinastria...",
     unlockBtn: "Sblocca Consulti Illimitati",
-    quotaLabel: "consulti gratuiti",
+    quotaLabel: "studi gratuiti",
     resetBtn: "Nuovo confronto",
     speakBtn: "Ascolta",
     stopSpeakBtn: "Ferma voce",
@@ -338,7 +339,7 @@ const COPY: Record<SupportedLanguage, CompatibilityCopy> = {
     submitBtn: "Kompatibilität Analysieren",
     calculatingBtn: "Synastrie wird berechnet...",
     unlockBtn: "Unbegrenzte Analysen Freischalten",
-    quotaLabel: "Gratis-Analysen",
+    quotaLabel: "Gratis-Studien",
     resetBtn: "Neuer Vergleich",
     speakBtn: "Anhören",
     stopSpeakBtn: "Stimme stoppen",
@@ -579,7 +580,7 @@ export const CompatibilityPanel: React.FC<CompatibilityPanelProps> = ({
         const data = await res.json();
         finalProfile = data.profile || localProfile;
         finalReading = data.reading || localReading;
-        window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
+        recordConsultationHappened();
       }
 
       setProfile(finalProfile);

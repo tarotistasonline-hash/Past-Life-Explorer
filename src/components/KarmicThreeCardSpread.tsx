@@ -8,6 +8,7 @@ import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
 import { saveSpreadToGrimorio } from "../lib/grimorioStorage";
 import { copyMysticShareText, downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
+import { recordConsultationHappened } from "../lib/monetization";
 import { getCoherentKarmicSpreadFallback } from "../lib/oracleCoherence";
 import {
   Sparkles,
@@ -21,7 +22,8 @@ import {
   Download,
   Scroll,
   Layers,
-  Sparkle
+  Sparkle,
+  Lock
 } from "lucide-react";
 
 interface KarmicThreeCardSpreadProps {
@@ -38,6 +40,7 @@ interface KarmicThreeCardSpreadProps {
 export const KarmicThreeCardSpread: React.FC<KarmicThreeCardSpreadProps> = ({
   onSendToOuija,
   isPaywallEnabled = false,
+  freeLimit = 2,
   remainingFree = 2,
   isPassUnlocked = false,
   isCreatorUnlimited = false,
@@ -71,7 +74,7 @@ export const KarmicThreeCardSpread: React.FC<KarmicThreeCardSpreadProps> = ({
       onOpenPaywall?.();
       return;
     }
-    if (!isCreatorUnlimited && !isPassUnlocked) {
+    if (isPaywallEnabled && !isCreatorUnlimited && !isPassUnlocked) {
       onConsumeFreeConsultation?.();
     }
     setIsDrawing(true);
@@ -109,7 +112,7 @@ export const KarmicThreeCardSpread: React.FC<KarmicThreeCardSpreadProps> = ({
       if (res.ok) {
         const data = await res.json();
         setSynthesisText(data.synthesis || generateFallbackSynthesis(card1, card2, card3, seekerName));
-        window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
+        recordConsultationHappened();
       } else {
         setSynthesisText(generateFallbackSynthesis(card1, card2, card3, seekerName));
       }
@@ -233,6 +236,56 @@ export const KarmicThreeCardSpread: React.FC<KarmicThreeCardSpreadProps> = ({
               />
             </div>
           </div>
+
+          {isPaywallEnabled && !isPassUnlocked && !isCreatorUnlimited && (
+            <div className="text-[11px] font-gothic px-3 py-2 rounded-xl bg-black/40 border border-violet-500/35 text-violet-200 flex items-center justify-center gap-2">
+              {remainingFree > 0 ? (
+                <span>
+                  {language === "en"
+                    ? `Included in your ${freeLimit} free portal studies (${remainingFree} of ${freeLimit} remaining)`
+                    : `Incluida en tu promoción de ${freeLimit} estudios gratis (${remainingFree} de ${freeLimit} disponibles)`}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenPaywall?.()}
+                  className="text-amber-300 hover:text-amber-200 font-cinzel font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>
+                    {language === "en"
+                      ? `Free studies used (${freeLimit}/${freeLimit}) · Unlock unlimited access`
+                      : `Estudios gratuitos agotados (${freeLimit}/${freeLimit}) · Desbloquear pase`}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {isPaywallEnabled && !isPassUnlocked && !isCreatorUnlimited && (
+            <div className="text-[11px] font-gothic px-3 py-2 rounded-xl bg-black/40 border border-violet-500/35 text-violet-200 flex items-center justify-center gap-2">
+              {remainingFree > 0 ? (
+                <span>
+                  {language === "en"
+                    ? `Included in your ${freeLimit} free portal studies (${remainingFree} of ${freeLimit} remaining)`
+                    : `Incluida en tu promoción de ${freeLimit} estudios gratis (${remainingFree} de ${freeLimit} disponibles)`}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenPaywall?.()}
+                  className="text-amber-300 hover:text-amber-200 font-cinzel font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>
+                    {language === "en"
+                      ? `Free studies used (${freeLimit}/${freeLimit}) · Unlock unlimited access`
+                      : `Estudios gratuitos agotados (${freeLimit}/${freeLimit}) · Desbloquear pase`}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
 
           <button
             type="button"

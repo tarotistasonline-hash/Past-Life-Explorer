@@ -3,10 +3,6 @@ import { BoardMode, PastLifeDetails, PastLifeRevelation, SpiritResponse, VisitsS
 import { OuijaBoard } from "./components/OuijaBoard";
 import { SpiritOracleForm } from "./components/SpiritOracleForm";
 import { PastLifeModal } from "./components/PastLifeModal";
-import { AntenaDimensionalPanel } from "./components/AntenaDimensionalPanel";
-import { QuirologiaPanel } from "./components/QuirologiaPanel";
-import { TusRasgosPanel } from "./components/TusRasgosPanel";
-import { TuLetraPanel } from "./components/TuLetraPanel";
 import { AtmosphereControls } from "./components/AtmosphereControls";
 import { DailyTarotCard } from "./components/DailyTarotCard";
 import { NatalChartSection, NatalRequestPayload } from "./components/NatalChartSection";
@@ -18,7 +14,7 @@ import { StarfieldBackground } from "./components/StarfieldBackground";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 import { savePastLifeToGrimorio } from "./lib/grimorioStorage";
 import { useLanguage } from "./context/LanguageContext";
-import { ShieldAlert, Eye, Sparkles, Radio, Compass, Globe, Lock, Orbit, Antenna, Hand, ScanFace, PenTool, CloudMoon, HeartHandshake, ArrowUpRight, ExternalLink } from "lucide-react";
+import { ShieldAlert, Eye, Sparkles, Radio, Compass, Lock, Orbit, CloudMoon, HeartHandshake, ArrowUpRight } from "lucide-react";
 import { PortalModuleModal, PortalPanelId } from "./components/PortalModuleModal";
 import { audio } from "./lib/audio";
 import { isAdminSession, getAdminAuthHeaders, isAuthorizedAdmin, subscribeAdminAuth } from "./lib/adminTracking";
@@ -81,7 +77,7 @@ const getInitialVisitsStats = (): VisitsStats => {
 };
 
 export default function App() {
-  const { t, language, setLanguage, options } = useLanguage();
+  const { t, language } = useLanguage();
   const [activePortalPanel, setActivePortalPanel] = useState<PortalPanelId | null>(null);
   const [mode, setMode] = useState<BoardMode>("IDLE");
   const [spelledWord, setSpelledWord] = useState("");
@@ -818,41 +814,10 @@ export default function App() {
         </>
       )}
 
-      {/* Prominent Global Multi-language Switcher Bar */}
-      <aside aria-label={t("languageSelect")} className="w-full max-w-4xl flex items-center justify-between gap-2 px-3 py-2 mb-2.5 bg-[#100922]/95 border border-purple-500/50 rounded-2xl backdrop-blur-md shadow-[0_0_25px_rgba(168,85,247,0.25)] z-30 overflow-hidden">
-        <div className="flex items-center space-x-2 text-xs font-cinzel font-bold text-purple-200 shrink-0">
-          <Globe className="w-4 h-4 text-purple-400 animate-pulse" />
-          <span className="hidden sm:inline tracking-wider uppercase">{t("languageSelect")}:</span>
-        </div>
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
-          {options.map((opt) => {
-            const isSelected = opt.code === language;
-            return (
-              <button
-                key={opt.code}
-                type="button"
-                onClick={() => setLanguage(opt.code)}
-                title={`${opt.nativeName} (${opt.label})`}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-cinzel transition flex items-center space-x-1.5 cursor-pointer shrink-0 ${
-                  isSelected
-                    ? "bg-purple-700 text-white font-bold border border-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.6)] scale-105"
-                    : "bg-purple-950/60 hover:bg-purple-900/80 text-purple-300/90 hover:text-white border border-purple-900/60"
-                }`}
-              >
-                <span className="text-sm leading-none">{opt.flag}</span>
-                <span className="font-semibold text-xs">{opt.nativeName}</span>
-                <span className="text-[10px] opacity-70 uppercase hidden md:inline">({opt.code})</span>
-              </button>
-            );
-          })}
-        </div>
-      </aside>
-
       {/* Header Bar with Atmosphere & Settings Controls */}
       <AtmosphereControls
         fogOn={fogOn}
         setFogOn={setFogOn}
-        onOpenKabbalah={() => setActivePortalPanel("CABALA")}
         onOpenPaywall={() => setIsPaywallOpen(true)}
         visitsStats={visitsStats}
       />
@@ -939,54 +904,6 @@ export default function App() {
           <HeartHandshake className="w-3.5 h-3.5 text-rose-300" />
           <span>{language === "en" ? "Compatibility" : language === "pt" ? "Compatibilidade" : language === "fr" ? "Compatibilité" : language === "it" ? "Compatibilità" : language === "de" ? "Kompatibilität" : "Compatibilidad"}</span>
         </button>
-
-        <a
-          href="https://ais-pre-ze5luqq3teeexqfxj2s7rp-172786148761.us-east1.run.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Abrir Tus manos dicen mucho"
-          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border text-rose-300 hover:text-rose-100 hover:bg-rose-950/40 border-rose-500/35"
-        >
-          <Hand className="w-3.5 h-3.5 text-rose-300" />
-          <span>Tus manos dicen mucho</span>
-          <ExternalLink className="w-3 h-3 text-rose-400" />
-        </a>
-
-        <a
-          href="https://ais-pre-slyubtbbhup2dldv7ygx42-172786148761.us-east1.run.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Abrir Tu rostro dice más aún"
-          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border text-blue-300 hover:text-blue-100 hover:bg-blue-950/40 border-blue-500/35"
-        >
-          <ScanFace className="w-3.5 h-3.5 text-blue-300" />
-          <span>Tu rostro dice más aún</span>
-          <ExternalLink className="w-3 h-3 text-blue-400" />
-        </a>
-
-        <a
-          href="https://ais-pre-nyechboxmcgvyajxokompy-172786148761.us-east1.run.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Abrir Receptor Interestelar"
-          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border text-cyan-300 hover:text-cyan-100 hover:bg-cyan-950/40 border-cyan-500/35"
-        >
-          <Antenna className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Receptor Interestelar</span>
-          <ExternalLink className="w-3 h-3 text-cyan-400" />
-        </a>
-
-        <a
-          href="https://ais-pre-kn65okzrrypaw2xcxt7f3o-172786148761.us-east1.run.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Abrir Tu letra te delata"
-          className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border text-purple-300 hover:text-purple-100 hover:bg-purple-950/40 border-purple-500/35"
-        >
-          <PenTool className="w-3.5 h-3.5 text-purple-300" />
-          <span>Tu letra te delata</span>
-          <ExternalLink className="w-3 h-3 text-purple-400" />
-        </a>
       </nav>
 
       {/* Main Content Area */}
@@ -1078,8 +995,8 @@ export default function App() {
             language === "en"
               ? {
                   heading: "Other Portal Panels",
-                  sub: "Open Tarot, Natal Chart, Kabalah, Dream Interpretation, Love & Business Compatibility, Your Hands Tell Much, Facial Traits, Interstellar Receiver, or Handwriting in its own panel.",
-                  tarotDesc: "Daily arcana, 3-card karmic spread, and 22 voice-guided cards.",
+                  sub: "Open Tarot (Daily Arcana always free), Natal Chart, Kabalah, Dream Interpretation, or Love & Business Compatibility.",
+                  tarotDesc: "Daily arcana (always free), 3-card karmic spread, and 22 voice-guided cards.",
                   natalDesc: "Planetary wheel, Sun, Moon, Ascendant, voice, and PDF export.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Tree of Life, natal Sephira, Gematria, and spiritual Tikkun.",
@@ -1087,20 +1004,12 @@ export default function App() {
                   dreamsDesc: "Decode your night visions, archetypes, and astral messages.",
                   compatibilityTitle: "Love & Business Compatibility",
                   compatibilityDesc: "Synastry and numerology for couples, allies, and business partners.",
-                  quirologiaTitle: "Your Hands Tell Much",
-                  quirologiaDesc: "Hand reading, astral lines and planetary mounts.",
-                  rasgosTitle: "Your Features Express",
-                  rasgosDesc: "Facial physiognomy, gaze essence and energetic traits.",
-                  antenaTitle: "Interstellar Receiver",
-                  antenaDesc: "Interstellar frequency and cosmic consciousness portal.",
-                  letraTitle: "Your Handwriting Reveals You",
-                  letraDesc: "Analyze your strokes, slope, pressure, and subconscious.",
                 }
               : language === "pt"
               ? {
                   heading: "Outros Painéis do Portal",
-                  sub: "Abra Tarot, Mapa Astral, Kabalah, Significado dos Sonhos, Compatibilidade, Suas Mãos Dizem Muito, Traços, Receptor Interestelar ou Letra em seu próprio painel.",
-                  tarotDesc: "Arcano do dia, tiragem de 3 cartas e 22 arcanos com voz.",
+                  sub: "Abra Tarot (Arcano do dia sempre grátis), Mapa Astral, Kabalah, Significado dos Sonhos ou Compatibilidade.",
+                  tarotDesc: "Arcano do dia (sempre grátis), tiragem de 3 cartas e 22 arcanos com voz.",
                   natalDesc: "Roda planetária, Sol, Luna, Ascendente, voz e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árvore da Vida, Sefirá natal, Gematria e Tikkun.",
@@ -1108,20 +1017,12 @@ export default function App() {
                   dreamsDesc: "Decodifique suas visões noturnas e mensagens do plano astral.",
                   compatibilityTitle: "Compatibilidade Amorosa e Societária",
                   compatibilityDesc: "Sinastria e numerologia para casais, alianças e sociedades.",
-                  quirologiaTitle: "Suas mãos dizem muito",
-                  quirologiaDesc: "Leitura de mãos, linhas astrais e montes planetários.",
-                  rasgosTitle: "Seus traços expressam",
-                  rasgosDesc: "Fisiognomia facial, essência do olhar e vibração.",
-                  antenaTitle: "Receptor Interestelar",
-                  antenaDesc: "Portal de frequência interestelar e contato cósmico.",
-                  letraTitle: "Sua letra te revela",
-                  letraDesc: "Analise seus traços, inclinação, pressão e subconsciente.",
                 }
               : language === "fr"
               ? {
                   heading: "Autres Panneaux du Portail",
-                  sub: "Ouvrez Tarot, Thème Natal, Kabalah, Interprétation des Rêves, Compatibilité, Vos Mains en Disent Long, Traits, Récepteur Interstellaire ou Écriture.",
-                  tarotDesc: "Arcane du jour, tirage à 3 cartes et 22 arcanes avec voix.",
+                  sub: "Ouvrez Tarot (Arcane du jour toujours gratuit), Thème Natal, Kabalah, Interprétation des Rêves ou Compatibilité.",
+                  tarotDesc: "Arcane du jour (toujours gratuit), tirage à 3 cartes et 22 arcanes avec voix.",
                   natalDesc: "Roue planétaire, Soleil, Lune, Ascendant, voix et PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Arbre de Vie, Sephira natale, Guématrie et Tikkoun.",
@@ -1129,20 +1030,12 @@ export default function App() {
                   dreamsDesc: "Décodez vos visions nocturnes et messages du plan astral.",
                   compatibilityTitle: "Compatibilité Amoureuse & Associative",
                   compatibilityDesc: "Synastrie et numérologie pour couples et partenariats d'affaires.",
-                  quirologiaTitle: "Vos mains en disent long",
-                  quirologiaDesc: "Lecture des mains, lignes astrales et monts planétaires.",
-                  rasgosTitle: "Vos traits expriment",
-                  rasgosDesc: "Physiognomonie faciale, essence du regard et vibration.",
-                  antenaTitle: "Récepteur Interstellaire",
-                  antenaDesc: "Portail de fréquence interstellaire et contact cosmique.",
-                  letraTitle: "Votre écriture vous trahit",
-                  letraDesc: "Analysez vos traits, votre inclinaison et votre pression.",
                 }
               : language === "it"
               ? {
-                  heading: "Altri Pannelli del Portale",
-                  sub: "Apri Tarocchi, Tema Natale, Kabalah, Significato dei Sogni, Compatibilità, Le Tue Mani Dicono Molto, Tratti, Ricevitore Interstellare o Scrittura.",
-                  tarotDesc: "Arcano del giorno, stesa a 3 carte e 22 arcani con voce.",
+                  heading: "Altri Pannelli del Portal",
+                  sub: "Apri Tarocchi (Arcano del giorno sempre gratis), Tema Natale, Kabalah, Significato dei Sogni o Compatibilità.",
+                  tarotDesc: "Arcano del giorno (sempre gratis), stesa a 3 carte e 22 arcani con voce.",
                   natalDesc: "Ruota planetaria, Sole, Luna, Ascendente, voce e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Albero della Vita, Sefira natale, Gematria e Tikkun.",
@@ -1150,20 +1043,12 @@ export default function App() {
                   dreamsDesc: "Decodifica le tue visioni notturne e messaggi astrali.",
                   compatibilityTitle: "Compatibilità Amorosa e Societaria",
                   compatibilityDesc: "Sinastria e numerologia per coppie, alleanze e società.",
-                  quirologiaTitle: "Le tue mani dicono molto",
-                  quirologiaDesc: "Lettura della mano, linee astrali e monti planetari.",
-                  rasgosTitle: "I tuoi tratti esprimono",
-                  rasgosDesc: "Fisiognomica del viso, essenza dello sguardo e vibrazione.",
-                  antenaTitle: "Ricevitore Interstellare",
-                  antenaDesc: "Portale di frequenza interstellare e contatto cosmico.",
-                  letraTitle: "La tua scrittura ti rivela",
-                  letraDesc: "Analizza i tuoi tratti, l'inclinazione e la pressione.",
                 }
               : language === "de"
               ? {
                   heading: "Weitere Portal-Panels",
-                  sub: "Öffne Tarot, Geburtshoroskop, Kabalah, Traumdeutung, Kompatibilität, Deine Hände Sagen Viel, Züge, Interstellarer Empfänger oder Handschrift.",
-                  tarotDesc: "Tagesarkana, 3-Karten-Legung und 22 Arkana mit Stimme.",
+                  sub: "Öffne Tarot (Tagesarkana immer kostenlos), Geburtshoroskop, Kabalah, Traumdeutung oder Kompatibilität.",
+                  tarotDesc: "Tagesarkana (immer gratis), 3-Karten-Legung und 22 Arkana mit Stimme.",
                   natalDesc: "Planetenrad, Sonne, Mond, Aszendent, Stimme und PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Lebensbaum, Geburts-Sephira, Gematrie und Tikkun.",
@@ -1171,19 +1056,11 @@ export default function App() {
                   dreamsDesc: "Entschlüssele deine nächtlichen Visionen und astralischen Botschaften.",
                   compatibilityTitle: "Liebes- & Geschäftskompatibilität",
                   compatibilityDesc: "Synastrie und Numerologie für Liebe und Geschäftspartnerschaften.",
-                  quirologiaTitle: "Deine Hände sagen viel",
-                  quirologiaDesc: "Handlesen, astrale Linien und Planetenberge.",
-                  rasgosTitle: "Deine Züge drücken aus",
-                  rasgosDesc: "Physiognomie des Gesichts, Ausstrahlung und Energie.",
-                  antenaTitle: "Interstellarer Empfänger",
-                  antenaDesc: "Interstellares Frequenzportal und kosmischer Kontakt.",
-                  letraTitle: "Deine Handschrift verrät dich",
-                  letraDesc: "Analysiere deine Striche, Neigung und Druck.",
                 }
               : {
                   heading: "Otros Paneles del Portal",
-                  sub: "Abre Tarot, Carta Natal, Kabalah, Significado de los Sueños, Compatibilidad Amorosa y Societaria, Tus manos dicen mucho, Tu rostro dice más aún, Receptor Interestelar o Tu letra te delata.",
-                  tarotDesc: "Arcano del día, tirada de 3 cartas y 22 arcanos con voz.",
+                  sub: "Abre Tarot (Arcano del día siempre gratis), Carta Natal, Kabalah, Significado de los Sueños o Compatibilidad Amorosa y Societaria.",
+                  tarotDesc: "Arcano del día (siempre gratis), tirada de 3 cartas y 22 arcanos con voz.",
                   natalDesc: "Rueda planetaria, Sol, Luna, Ascendente y PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árbol de la Vida, Sefirá natal, Gematría y Tikkún.",
@@ -1191,14 +1068,6 @@ export default function App() {
                   dreamsDesc: "Decodifica tus visiones nocturnas, arquetipos y mensajes del astral.",
                   compatibilityTitle: "Compatibilidad Amorosa y Societaria",
                   compatibilityDesc: "Sinastría astral y numerología para vínculos de pareja y sociedades.",
-                  quirologiaTitle: "Tus manos dicen mucho",
-                  quirologiaDesc: "Lectura de manos, líneas astrales y montes planetarios.",
-                  rasgosTitle: "Tu rostro dice más aún",
-                  rasgosDesc: "Fisiognomía mística, esencia de tu mirada y vibración.",
-                  antenaTitle: "Receptor Interestelar",
-                  antenaDesc: "Portal de frecuencia interestelar y contacto cósmico.",
-                  letraTitle: "Tu letra te delata",
-                  letraDesc: "Grafología mística, análisis de trazos, presión y subconsciente.",
                 };
 
           return (
@@ -1310,93 +1179,13 @@ export default function App() {
                     </p>
                   </div>
                 </button>
-
-                <a
-                  href="https://ais-pre-ze5luqq3teeexqfxj2s7rp-172786148761.us-east1.run.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group text-left p-4 rounded-2xl bg-[#260918]/95 hover:bg-[#380d24] border-2 border-rose-400/80 hover:border-rose-300 transition cursor-pointer flex flex-col justify-between gap-3 shadow-[0_0_25px_rgba(244,63,94,0.25)] hover:shadow-[0_0_35px_rgba(244,63,94,0.4)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <Hand className="w-5 h-5 text-rose-300" />
-                    <ArrowUpRight className="w-4 h-4 text-rose-300 group-hover:text-white transition" />
-                  </div>
-                  <div>
-                    <div className="font-cinzel font-bold text-sm text-rose-200">
-                      {launcherCopy.quirologiaTitle}
-                    </div>
-                    <p className="text-xs font-gothic text-rose-100/80 mt-0.5 leading-snug">
-                      {launcherCopy.quirologiaDesc}
-                    </p>
-                  </div>
-                </a>
-
-                <a
-                  href="https://ais-pre-slyubtbbhup2dldv7ygx42-172786148761.us-east1.run.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group text-left p-4 rounded-2xl bg-[#081532]/95 hover:bg-[#0c2049] border-2 border-blue-400/80 hover:border-blue-300 transition cursor-pointer flex flex-col justify-between gap-3 shadow-[0_0_25px_rgba(59,130,246,0.25)] hover:shadow-[0_0_35px_rgba(59,130,246,0.4)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <ScanFace className="w-5 h-5 text-blue-300" />
-                    <ArrowUpRight className="w-4 h-4 text-blue-300 group-hover:text-white transition" />
-                  </div>
-                  <div>
-                    <div className="font-cinzel font-bold text-sm text-blue-200">
-                      {launcherCopy.rasgosTitle}
-                    </div>
-                    <p className="text-xs font-gothic text-blue-100/80 mt-0.5 leading-snug">
-                      {launcherCopy.rasgosDesc}
-                    </p>
-                  </div>
-                </a>
-
-                <a
-                  href="https://ais-pre-nyechboxmcgvyajxokompy-172786148761.us-east1.run.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group text-left p-4 rounded-2xl bg-[#091b2c]/95 hover:bg-[#0e273f] border-2 border-cyan-400/80 hover:border-cyan-300 transition cursor-pointer flex flex-col justify-between gap-3 shadow-[0_0_25px_rgba(34,211,238,0.25)] hover:shadow-[0_0_35px_rgba(34,211,238,0.4)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <Antenna className="w-5 h-5 text-cyan-300" />
-                    <ArrowUpRight className="w-4 h-4 text-cyan-300 group-hover:text-white transition" />
-                  </div>
-                  <div>
-                    <div className="font-cinzel font-bold text-sm text-cyan-200">
-                      {launcherCopy.antenaTitle}
-                    </div>
-                    <p className="text-xs font-gothic text-cyan-100/80 mt-0.5 leading-snug">
-                      {launcherCopy.antenaDesc}
-                    </p>
-                  </div>
-                </a>
-
-                <a
-                  href="https://ais-pre-kn65okzrrypaw2xcxt7f3o-172786148761.us-east1.run.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group text-left p-4 rounded-2xl bg-[#1b0a2f]/95 hover:bg-[#280e46] border-2 border-purple-400/80 hover:border-purple-300 transition cursor-pointer flex flex-col justify-between gap-3 shadow-[0_0_25px_rgba(168,85,247,0.25)] hover:shadow-[0_0_35px_rgba(168,85,247,0.4)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <PenTool className="w-5 h-5 text-purple-300" />
-                    <ArrowUpRight className="w-4 h-4 text-purple-300 group-hover:text-white transition" />
-                  </div>
-                  <div>
-                    <div className="font-cinzel font-bold text-sm text-purple-200">
-                      {launcherCopy.letraTitle}
-                    </div>
-                    <p className="text-xs font-gothic text-purple-100/80 mt-0.5 leading-snug">
-                      {launcherCopy.letraDesc}
-                    </p>
-                  </div>
-                </a>
               </div>
             </section>
           );
         })()}
       </main>
 
-      {/* Dedicated Overlay Panels for Tarot, Natal Chart, Kabbalah, Quirologia, and Antena */}
+      {/* Dedicated Overlay Panels for Tarot, Natal Chart, Kabbalah, Dreams, and Compatibility */}
       <PortalModuleModal
         activePanel={activePortalPanel}
         onSelectPanel={(panel) => setActivePortalPanel(panel)}
@@ -1499,14 +1288,6 @@ export default function App() {
             }}
           />
         )}
-
-        {activePortalPanel === "QUIROLOGIA" && <QuirologiaPanel />}
-
-        {activePortalPanel === "RASGOS" && <TusRasgosPanel />}
-
-        {activePortalPanel === "ANTENA" && <AntenaDimensionalPanel />}
-
-        {activePortalPanel === "LETRA" && <TuLetraPanel />}
       </PortalModuleModal>
 
       {/* Past Life Revelation Modal */}
@@ -1559,8 +1340,8 @@ export default function App() {
                   Tienes acceso ilimitado sin restricciones. Tus visitantes visualizan las opciones de Mercado Pago y PayPal dentro del panel tras{" "}
                   {monetizationCfg.freeConsultationsLimit}{" "}
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "consulta gratuita en cualquier módulo del portal."
-                    : "consultas gratuitas combinadas en todo el portal."}
+                    ? "estudio gratuito en cualquier módulo del portal (el Arcano del Día siempre es gratis)."
+                    : "estudios gratuitos combinados (Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas o Tirada de 3 Cartas). El Arcano del Día siempre es gratis."}
                 </p>
               </div>
               <button
@@ -1581,8 +1362,8 @@ export default function App() {
                 </span>
                 <p className="text-purple-200/90 text-xs sm:text-sm leading-relaxed font-gothic">
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "Tu primera consulta en cualquier área del portal es 100% gratuita. Desbloquea consultas ilimitadas y la instalación de la App con Mercado Pago o PayPal."
-                    : `Tus primeras ${monetizationCfg.freeConsultationsLimit} consultas en cualquier módulo son 100% gratuitas. Desbloquea acceso ilimitado y funciones exclusivas con Mercado Pago o PayPal.`}
+                    ? "Tu primer estudio en el portal es 100% gratuito y el Arcano del Día siempre es gratis. Desbloquea lecturas ilimitadas e instalación de la App con Mercado Pago o PayPal."
+                    : `Promoción de ${monetizationCfg.freeConsultationsLimit} estudios gratuitos combinables entre Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas y Tirada de 3 Cartas (el Arcano del Día siempre es gratis).`}
                 </p>
               </div>
               <button

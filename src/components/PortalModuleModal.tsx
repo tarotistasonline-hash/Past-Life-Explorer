@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
-import { X, Sparkles, Orbit, Compass, Antenna, Hand, ScanFace, PenTool, CloudMoon, HeartHandshake, ArrowLeft } from "lucide-react";
+import { X, Sparkles, Orbit, Compass, CloudMoon, HeartHandshake, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
-export type PortalPanelId = "TAROT" | "NATAL" | "CABALA" | "DREAMS" | "COMPATIBILITY" | "ANTENA" | "QUIROLOGIA" | "RASGOS" | "LETRA";
+export type PortalPanelId = "TAROT" | "NATAL" | "CABALA" | "DREAMS" | "COMPATIBILITY";
 
 interface PortalModuleModalProps {
   activePanel: PortalPanelId | null;
@@ -19,10 +19,6 @@ const MODAL_TITLES: Record<
     CABALA: string;
     DREAMS: string;
     COMPATIBILITY: string;
-    ANTENA: string;
-    QUIROLOGIA: string;
-    RASGOS: string;
-    LETRA: string;
     backToOuija: string;
     close: string;
   }
@@ -33,10 +29,6 @@ const MODAL_TITLES: Record<
     CABALA: "Kabalah",
     DREAMS: "Significado de los Sueños",
     COMPATIBILITY: "Compatibilidad",
-    ANTENA: "Receptor Interestelar",
-    QUIROLOGIA: "Tus manos dicen mucho",
-    RASGOS: "Tu rostro dice más aún",
-    LETRA: "Tu letra te delata",
     backToOuija: "Volver a la Tabla Ouija",
     close: "Cerrar panel",
   },
@@ -46,10 +38,6 @@ const MODAL_TITLES: Record<
     CABALA: "Kabalah",
     DREAMS: "Dream Interpretation",
     COMPATIBILITY: "Compatibility",
-    ANTENA: "Interstellar Receiver",
-    QUIROLOGIA: "Your Hands Tell Much",
-    RASGOS: "Your Features Express",
-    LETRA: "Your Handwriting Reveals You",
     backToOuija: "Back to Ouija Board",
     close: "Close panel",
   },
@@ -59,10 +47,6 @@ const MODAL_TITLES: Record<
     CABALA: "Kabalah",
     DREAMS: "Significado dos Sonhos",
     COMPATIBILITY: "Compatibilidade",
-    ANTENA: "Receptor Interestelar",
-    QUIROLOGIA: "Suas mãos dizem muito",
-    RASGOS: "Seus traços expressam",
-    LETRA: "Sua letra te revela",
     backToOuija: "Voltar ao Tabuleiro Ouija",
     close: "Fechar painel",
   },
@@ -72,10 +56,6 @@ const MODAL_TITLES: Record<
     CABALA: "Kabalah",
     DREAMS: "Interprétation des Rêves",
     COMPATIBILITY: "Compatibilité",
-    ANTENA: "Récepteur Interstellaire",
-    QUIROLOGIA: "Vos mains en disent long",
-    RASGOS: "Vos traits expriment",
-    LETRA: "Votre écriture vous trahit",
     backToOuija: "Retour à la Planche Ouija",
     close: "Fermer le panneau",
   },
@@ -85,10 +65,6 @@ const MODAL_TITLES: Record<
     CABALA: "Kabalah",
     DREAMS: "Significato dei Sogni",
     COMPATIBILITY: "Compatibilità",
-    ANTENA: "Ricevitore Interstellare",
-    QUIROLOGIA: "Le tue mani dicono molto",
-    RASGOS: "I tuoi tratti esprimono",
-    LETRA: "La tua scrittura ti rivela",
     backToOuija: "Torna alla Tavola Ouija",
     close: "Chiudi pannello",
   },
@@ -98,10 +74,6 @@ const MODAL_TITLES: Record<
     CABALA: "Kabalah",
     DREAMS: "Traumdeutung",
     COMPATIBILITY: "Kompatibilität",
-    ANTENA: "Interstellarer Empfänger",
-    QUIROLOGIA: "Deine Hände sagen viel",
-    RASGOS: "Deine Züge drücken aus",
-    LETRA: "Deine Handschrift verrät dich",
     backToOuija: "Zurück zum Ouija-Brett",
     close: "Panel schließen",
   },
@@ -178,34 +150,6 @@ export const PortalModuleModal: React.FC<PortalModuleModalProps> = ({
       icon: <HeartHandshake className="w-3.5 h-3.5 text-rose-300" />,
       activeClass: "bg-rose-950/85 text-rose-100 border-rose-400/75 shadow-md",
       inactiveClass: "text-rose-300/85 hover:text-rose-100 border-rose-500/25 hover:bg-rose-950/40",
-    },
-    {
-      id: "QUIROLOGIA",
-      label: copy.QUIROLOGIA,
-      icon: <Hand className="w-3.5 h-3.5 text-rose-300" />,
-      activeClass: "bg-rose-950/85 text-rose-100 border-rose-400/75 shadow-md",
-      inactiveClass: "text-rose-300/85 hover:text-rose-100 border-rose-500/25 hover:bg-rose-950/40",
-    },
-    {
-      id: "RASGOS",
-      label: copy.RASGOS,
-      icon: <ScanFace className="w-3.5 h-3.5 text-blue-300" />,
-      activeClass: "bg-blue-950/85 text-blue-100 border-blue-400/75 shadow-md",
-      inactiveClass: "text-blue-300/85 hover:text-blue-100 border-blue-500/25 hover:bg-blue-950/40",
-    },
-    {
-      id: "ANTENA",
-      label: copy.ANTENA,
-      icon: <Antenna className="w-3.5 h-3.5 text-cyan-300" />,
-      activeClass: "bg-cyan-950/85 text-cyan-100 border-cyan-400/75 shadow-md",
-      inactiveClass: "text-cyan-300/85 hover:text-cyan-100 border-cyan-500/25 hover:bg-cyan-950/40",
-    },
-    {
-      id: "LETRA",
-      label: copy.LETRA,
-      icon: <PenTool className="w-3.5 h-3.5 text-purple-300" />,
-      activeClass: "bg-purple-950/85 text-purple-100 border-purple-400/75 shadow-md",
-      inactiveClass: "text-purple-300/85 hover:text-purple-100 border-purple-500/25 hover:bg-purple-950/40",
     },
   ];
 

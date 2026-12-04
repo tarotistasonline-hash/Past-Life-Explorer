@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Moon, Sparkles, CloudMoon, BookOpen, Volume2, Lock, RefreshCw, Compass } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
+import { recordConsultationHappened } from "../lib/monetization";
 import type { SupportedLanguage } from "../types";
 
 interface DreamInterpretationPanelProps {
@@ -118,7 +119,7 @@ export const DreamInterpretationPanel: React.FC<DreamInterpretationPanelProps> =
       if (!res.ok) throw new Error("Error en la interpretación onírica");
       const data = await res.json();
       setResult(data.reading);
-      window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
+      recordConsultationHappened();
 
       if (isPaywallEnabled && !isPassUnlocked && !isCreatorUnlimited) {
         onConsumeFreeConsultation();
@@ -197,7 +198,7 @@ export const DreamInterpretationPanel: React.FC<DreamInterpretationPanelProps> =
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-950/90 border border-indigo-500/40 text-xs">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span className="text-indigo-200">
-              {remainingFree} / {freeLimit} {language === "en" ? "free dreams" : "sueños gratis"}
+              {remainingFree} / {freeLimit} {language === "en" ? "free studies" : "estudios gratis"}
             </span>
           </div>
         )}

@@ -87,20 +87,20 @@ const COPY: Record<SupportedLanguage, PaywallCopy> = {
   es: {
     badge: "Panel de Desbloqueo",
     titleLimitReached: (n) =>
-      n === 1 ? "Has utilizado tu consulta gratuita" : `Has completado tus ${n} consultas gratuitas`,
+      n === 1 ? "Has utilizado tu estudio gratuito" : `Has completado tus ${n} estudios gratuitos`,
     titleUpgrade: "Panel de Desbloqueo · Pase Ilimitado",
     subtitle: (n) =>
       n === 1
-        ? "Tu primera consulta en cualquier área del portal (Vidas Pasadas, Ouija, Carta Natal, Tarot o Kabalah) es 100% gratis. Desbloquea lecturas ilimitadas e instalación de App con Mercado Pago o PayPal."
-        : `Disfruta de tus primeras ${n} consultas 100% gratis en TODO tipo de consultas (Vidas Pasadas, Ouija, Carta Natal, Tarot y Kabalah). Desbloquea lecturas ilimitadas e instalación de App con Mercado Pago o PayPal.`,
+        ? "Tu primer estudio en el portal (Vidas Pasadas, Carta Natal, Kabalah, Sueños, Compatibilidad o Tirada de 3 Cartas) es 100% gratis y el Arcano del Día siempre es gratis. Desbloquea acceso ilimitado con Mercado Pago o PayPal."
+        : `Promoción de ${n} estudios gratuitos combinables entre Kabalah, Lectura de Sueños, Compatibilidad Amorosa, Carta Natal, Vidas Pasadas y Tirada de 3 Cartas (el Arcano del Día siempre es gratis). Desbloquea acceso ilimitado con Mercado Pago o PayPal.`,
     queuedPastLife: "Tu lectura de vida pasada está lista y comenzará automáticamente al desbloquear.",
     queuedQuestion: "Tu pregunta a la Tabla Ouija está lista y se responderá automáticamente al desbloquear.",
     queuedNatalChart: "Tu Carta Natal completa (voz, rueda y PDF) está lista y se revelará automáticamente al desbloquear.",
     includes1: (n) =>
       n === 1
-        ? "Primera consulta 100% gratuita válida para cualquier consulta del portal (Vidas Pasadas, Ouija, Carta Natal, Tarot o Kabalah)."
-        : `Primeras ${n} consultas 100% gratuitas aplicables a TODO tipo de consultas: Vidas Pasadas, Ouija, Carta Natal, Tarot, Tirada de 3 Cartas y Kabalah.`,
-    includes2: "Lecturas ilimitadas en todas las secciones: Vidas Pasadas, Tabla Ouija, Carta Natal con PDF, Tarot de Marsella y Kabalah.",
+        ? "Primer estudio 100% gratis (Vidas Pasadas, Carta Natal, Kabalah, Sueños, Compatibilidad o 3 Cartas) y Arcano del Día siempre gratis."
+        : `${n} estudios gratuitos combinables: Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas y Tirada de 3 Cartas (Arcano del Día siempre gratis).`,
+    includes2: "Acceso ilimitado a Vidas Pasadas, Tabla Ouija, Carta Natal con PDF, Tarot (3 Cartas), Kabalah, Sueños y Compatibilidad.",
     includes3: "Instalación directa como App en tu celular (Android / iPhone) o computadora.",
     includes4: "Elige Mercado Pago (Argentina) o PayPal Internacional (USD / EUR / GBP + código).",
     payMp: "Pagar con Mercado Pago",
@@ -115,20 +115,20 @@ const COPY: Record<SupportedLanguage, PaywallCopy> = {
   en: {
     badge: "Unlock Panel",
     titleLimitReached: (n) =>
-      n === 1 ? "You have used your free consultation" : `You have used your ${n} free consultations`,
+      n === 1 ? "You have used your free study" : `You have used your ${n} free studies`,
     titleUpgrade: "Unlock Panel · Unlimited Pass",
     subtitle: (n) =>
       n === 1
-        ? "Your first consultation in any section (Past Lives, Ouija, Natal Chart, Tarot, or Kabbalah) is 100% free. Unlock unlimited readings and App installation via Mercado Pago or PayPal."
-        : `Enjoy your first ${n} consultations 100% free across ALL consultation types (Past Lives, Ouija, Natal Chart, Tarot & Kabbalah). Unlock unlimited readings and App installation via Mercado Pago or PayPal.`,
+        ? "Your first portal study (Past Lives, Natal Chart, Kabalah, Dreams, Compatibility, or 3-Card Tarot) is 100% free, and Daily Arcana is always free. Unlock unlimited access via Mercado Pago or PayPal."
+        : `Enjoy ${n} free studies combinable across Kabalah, Dream Reading, Compatibility, Natal Chart, Past Lives & 3-Card Tarot (Daily Arcana is always free). Unlock unlimited access via Mercado Pago or PayPal.`,
     queuedPastLife: "Your past-life reading is queued and will start automatically once unlocked.",
     queuedQuestion: "Your Ouija question is queued and will be answered automatically once unlocked.",
     queuedNatalChart: "Your complete Natal Chart (voice, wheel & PDF) is ready and will unlock automatically.",
     includes1: (n) =>
       n === 1
-        ? "First consultation 100% free across all reading types (Past Lives, Ouija, Natal Chart, Tarot, or Kabbalah)."
-        : `First ${n} consultations 100% free across ALL reading types: Past Lives, Ouija, Natal Chart, Tarot, 3-Card Spread & Kabbalah.`,
-    includes2: "Unlimited access across all modules: Past Lives, Ouija Oracle, Natal Chart with PDF, Marseille Tarot & Kabbalah.",
+        ? "First study 100% free across all modules; Daily Arcana is always free."
+        : `${n} free studies in any combination: Kabalah, Dreams, Compatibility, Natal Chart, Past Lives & 3-Card Tarot (Daily Arcana always free).`,
+    includes2: "Unlimited access to Past Lives, Ouija Oracle, Natal Chart with PDF, 3-Card Tarot, Kabalah, Dreams & Compatibility.",
     includes3: "Installable as a standalone App on Android, iPhone, or desktop.",
     includes4: "Choose Mercado Pago (Argentina) or International PayPal (USD / EUR / GBP + unlock code).",
     payMp: "Pay with Mercado Pago",
@@ -143,20 +143,20 @@ const COPY: Record<SupportedLanguage, PaywallCopy> = {
   pt: {
     badge: "Painel de Desbloqueio",
     titleLimitReached: (n) =>
-      n === 1 ? "Você usou sua consulta gratuita" : `Você usou suas ${n} consultas gratuitas`,
+      n === 1 ? "Você usou seu estudo gratuito" : `Você usou seus ${n} estudos gratuitos`,
     titleUpgrade: "Painel de Desbloqueio · Passe Ilimitado",
     subtitle: (n) =>
       n === 1
-        ? "Sua primeira consulta em qualquer área do portal (Vidas Passadas, Ouija, Mapa Astral, Tarô ou Cabala) é 100% gratuita. Desbloqueie leituras ilimitadas via Mercado Pago ou PayPal."
-        : `Aproveite suas primeiras ${n} consultas 100% gratuitas em TODO tipo de consulta (Vidas Passadas, Ouija, Mapa Astral, Tarô e Cabala). Desbloqueie leituras ilimitadas via Mercado Pago ou PayPal.`,
+        ? "Seu primeiro estudo no portal é 100% gratuito e o Arcano do Dia é sempre grátis. Desbloqueie leituras ilimitadas via Mercado Pago ou PayPal."
+        : `Promoção de ${n} estudos gratuitos combináveis entre Kabalah, Sonhos, Compatibilidade, Mapa Astral, Vidas Passadas e Tiragem de 3 Cartas (Arcano do Dia sempre grátis).`,
     queuedPastLife: "Sua leitura de vida passada está pronta e começará automaticamente após o desbloqueio.",
     queuedQuestion: "Sua pergunta na Tábua Ouija está pronta e será respondida automaticamente após o desbloqueio.",
     queuedNatalChart: "Seu Mapa Astral completo (voz, roda e PDF) está pronto e será revelado após o desbloqueio.",
     includes1: (n) =>
       n === 1
-        ? "Primeira consulta 100% gratuita válida para qualquer leitura do portal (Vidas Passadas, Ouija, Mapa Astral, Tarô ou Cabala)."
-        : `Primeiras ${n} consultas 100% gratuitas válidas para TODO tipo de consulta: Vidas Passadas, Ouija, Mapa Astral, Tarô e Cabala.`,
-    includes2: "Leituras ilimitadas em todas as seções: vidas passadas, Ouija, mapas astrais com PDF, Tarô e Cabala.",
+        ? "Primeiro estudo 100% gratuito; Arcano do Dia sempre grátis."
+        : `${n} estudos gratuitos combináveis: Kabalah, Sonhos, Compatibilidade, Mapa Astral, Vidas Passadas e 3 Cartas (Arcano do Dia sempre grátis).`,
+    includes2: "Leituras ilimitadas: vidas passadas, Ouija, mapas astrais com PDF, Tarô (3 cartas), Cabala, Sonhos e Compatibilidade.",
     includes3: "Instalação como App no celular (Android / iPhone) ou computador.",
     includes4: "Escolha Mercado Pago (Argentina) ou PayPal Internacional (USD / EUR / GBP + código).",
     payMp: "Pagar com Mercado Pago",
@@ -171,20 +171,20 @@ const COPY: Record<SupportedLanguage, PaywallCopy> = {
   fr: {
     badge: "Panneau de Déblocage",
     titleLimitReached: (n) =>
-      n === 1 ? "Vous avez utilisé votre consultation gratuite" : `Vous avez utilisé vos ${n} consultations gratuites`,
+      n === 1 ? "Vous avez utilisé votre étude gratuite" : `Vous avez utilisé vos ${n} études gratuites`,
     titleUpgrade: "Panneau de Déblocage · Pass Illimité",
     subtitle: (n) =>
       n === 1
-        ? "Votre première consultation dans n'importe quel module (Vies Antérieures, Ouija, Thème Natal, Tarot ou Kabbale) est 100% gratuite. Débloquez l'accès illimité via Mercado Pago ou PayPal."
-        : `Profitez de vos ${n} premières consultations 100% gratuites pour TOUS les types de consultations (Vies Antérieures, Ouija, Thème Natal, Tarot et Kabbale). Débloquez l'accès illimité via Mercado Pago ou PayPal.`,
+        ? "Votre première étude dans le portail est 100% gratuite et l'Arcane du Jour est toujours gratuit. Débloquez l'accès illimité via Mercado Pago ou PayPal."
+        : `Profitez de ${n} études gratuites combinables entre Kabbale, Rêves, Compatibilité, Thème Natal, Vies Antérieures et Tirage à 3 Cartes (Arcane du Jour toujours gratuit).`,
     queuedPastLife: "Votre lecture de vie antérieure est prête et démarrera automatiquement.",
     queuedQuestion: "Votre question Ouija est prête et recevra sa réponse automatiquement.",
     queuedNatalChart: "Votre Thème Natal complet (voix, roue et PDF) est prêt et s'ouvrira dès confirmation.",
     includes1: (n) =>
       n === 1
-        ? "1ère consultation 100% gratuite valable pour tout type de lecture (Vies Antérieures, Ouija, Thème Natal, Tarot ou Kabbale)."
-        : `${n} premières consultations 100% gratuites valables pour TOUS les types de consultations : Vies Antérieures, Ouija, Thème Natal, Tarot et Kabbale.`,
-    includes2: "Lectures illimitées dans toutes les sections : vies antérieures, Ouija, thèmes natals PDF, Tarot et Kabbale.",
+        ? "1ère étude 100% gratuite ; Arcane du Jour toujours gratuit."
+        : `${n} études gratuites combinables : Kabbale, Rêves, Compatibilité, Thème Natal, Vies Antérieures et 3 Cartes (Arcane du Jour toujours gratuit).`,
+    includes2: "Lectures illimitées dans toutes les sections : vies antérieures, Ouija, thèmes natals PDF, Tarot 3 cartes, Kabbale, Rêves et Compatibilité.",
     includes3: "Installation directe en tant qu'application sur mobile ou ordinateur.",
     includes4: "Choisissez Mercado Pago ou PayPal International (USD / EUR / GBP + code).",
     payMp: "Payer avec Mercado Pago",
@@ -199,20 +199,20 @@ const COPY: Record<SupportedLanguage, PaywallCopy> = {
   it: {
     badge: "Pannello di Sblocco",
     titleLimitReached: (n) =>
-      n === 1 ? "Hai esaurito il tuo consulto gratuito" : `Hai esaurito i ${n} consulti gratuiti`,
+      n === 1 ? "Hai esaurito il tuo studio gratuito" : `Hai esaurito i ${n} studi gratuiti`,
     titleUpgrade: "Pannello di Sblocco · Pass Illimitato",
     subtitle: (n) =>
       n === 1
-        ? "Il tuo primo consulto in qualsiasi sezione (Vite Passate, Ouija, Tema Natale, Tarocchi o Kabbalah) è 100% gratuito. Sblocca letture illimitate tramite Mercado Pago o PayPal."
-        : `Goditi i primi ${n} consulti 100% gratuiti per OGNI tipo di consulto (Vite Passate, Ouija, Tema Natale, Tarocchi e Kabbalah). Sblocca l'accesso illimitato tramite Mercado Pago o PayPal.`,
+        ? "Il tuo primo studio nel portale è 100% gratuito e l'Arcano del Giorno è sempre gratis. Sblocca letture illimitate tramite Mercado Pago o PayPal."
+        : `Promozione di ${n} studi gratuiti combinabili tra Kabalah, Sogni, Compatibilità, Tema Natale, Vite Passate e Stesa a 3 Carte (Arcano del Giorno sempre gratis).`,
     queuedPastLife: "La tua lettura delle vite passate è pronta e inizierà automaticamente.",
     queuedQuestion: "La tua domanda Ouija è pronta e riceverà risposta automaticamente.",
     queuedNatalChart: "Il tuo Tema Natale completo (voce, ruota e PDF) è pronto e si sbloccherà dopo il pagamento.",
     includes1: (n) =>
       n === 1
-        ? "Primo consulto 100% gratuito valido per qualsiasi lettura (Vite Passate, Ouija, Tema Natale, Tarocchi o Kabbalah)."
-        : `Primi ${n} consulti 100% gratuiti validi per OGNI tipo di consulto: Vite Passate, Ouija, Tema Natale, Tarocchi e Kabbalah.`,
-    includes2: "Letture illimitate in ogni sezione: vite passate, Ouija, temi natali in PDF, Tarocchi e Kabbalah.",
+        ? "Primo studio 100% gratuito; Arcano del Giorno sempre gratis."
+        : `${n} studi gratuiti combinabili: Kabalah, Sogni, Compatibilità, Tema Natale, Vite Passate e 3 Carte (Arcano del Giorno sempre gratis).`,
+    includes2: "Letture illimitate in ogni sezione: vite passate, Ouija, temi natali in PDF, Tarocchi 3 carte, Kabalah, Sogni e Compatibilità.",
     includes3: "Installabile come App dedicata su cellulare (Android / iPhone) o PC.",
     includes4: "Scegli Mercado Pago o PayPal Internazionale (USD / EUR / GBP + codice).",
     payMp: "Paga con Mercado Pago",
@@ -227,20 +227,20 @@ const COPY: Record<SupportedLanguage, PaywallCopy> = {
   de: {
     badge: "Freischalt-Panel",
     titleLimitReached: (n) =>
-      n === 1 ? "Du hast deine kostenlose Abfrage aufgebraucht" : `Du hast deine ${n} kostenlosen Abfragen aufgebraucht`,
+      n === 1 ? "Du hast deine kostenlose Studie aufgebraucht" : `Du hast deine ${n} kostenlosen Studien aufgebraucht`,
     titleUpgrade: "Freischalt-Panel · Unbegrenzter Pass",
     subtitle: (n) =>
       n === 1
-        ? "Deine erste Abfrage in jedem Bereich (Frühere Leben, Ouija, Geburtshoroskop, Tarot oder Kabbala) ist 100% kostenlos. Schalte unbegrenzte Lesungen per Mercado Pago oder PayPal frei."
-        : `Genieße deine ersten ${n} Abfragen 100% kostenlos für ALLE Abfragearten (Frühere Leben, Ouija, Geburtshoroskop, Tarot & Kabbala). Unbegrenzter Zugang per Mercado Pago oder PayPal.`,
+        ? "Deine erste Portal-Studie ist 100% kostenlos und das Tagesarkana ist immer gratis. Schalte unbegrenzte Lesungen per Mercado Pago oder PayPal frei."
+        : `${n} kostenlose Studien frei kombinierbar aus Kabbala, Traumdeutung, Kompatibilität, Geburtshoroskop, Frühere Leben & 3-Karten-Tarot (Tagesarkana immer gratis).`,
     queuedPastLife: "Deine Lesung über ein früheres Leben steht bereit und startet automatisch.",
     queuedQuestion: "Deine Ouija-Frage steht bereit und wird automatisch beantwortet.",
     queuedNatalChart: "Dein vollständiges Geburtshoroskop (Stimme, Rad & PDF) wird nach Zahlung sofort freigeschaltet.",
     includes1: (n) =>
       n === 1
-        ? "Erste Abfrage 100% kostenlos für jede Art von Lesung (Frühere Leben, Ouija, Geburtshoroskop, Tarot oder Kabbala)."
-        : `Erste ${n} Abfragen 100% kostenlos für ALLE Lesungsarten: Frühere Leben, Ouija, Geburtshoroskop, Tarot und Kabbala.`,
-    includes2: "Unbegrenzte Lesungen in allen Modulen: Frühere Leben, Ouija, Geburtshoroskop als PDF, Tarot & Kabbala.",
+        ? "Erste Studie 100% kostenlos; Tagesarkana immer gratis."
+        : `${n} kostenlose Studien kombinierbar: Kabbala, Träume, Kompatibilität, Horoskop, Frühere Leben & 3-Karten-Tarot (Tagesarkana immer gratis).`,
+    includes2: "Unbegrenzte Lesungen in allen Modulen: Frühere Leben, Ouija, Geburtshoroskop als PDF, 3-Karten-Tarot, Kabbala, Träume & Kompatibilität.",
     includes3: "Direkt als App auf Smartphone (Android / iPhone) oder Desktop installierbar.",
     includes4: "Wähle Mercado Pago oder International PayPal (USD / EUR / GBP + Code).",
     payMp: "Mit Mercado Pago zahlen",

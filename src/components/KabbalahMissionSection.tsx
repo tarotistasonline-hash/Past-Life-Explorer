@@ -28,6 +28,7 @@ import {
 } from "../lib/kabbalah";
 import { audio } from "../lib/audio";
 import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
+import { recordConsultationHappened } from "../lib/monetization";
 import { copyMysticShareText } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
 import treeOfLifeImg from "../assets/images/kabbalah_tree_attractive_1795389197170.jpg";
@@ -399,7 +400,7 @@ export const KabbalahMissionSection: React.FC<KabbalahMissionSectionProps> = ({
       onOpenPaywall?.();
       return;
     }
-    if (!isCreatorUnlimited && !isPassUnlocked) {
+    if (isPaywallEnabled && !isCreatorUnlimited && !isPassUnlocked) {
       onConsumeFreeConsultation?.();
     }
 
@@ -441,7 +442,7 @@ export const KabbalahMissionSection: React.FC<KabbalahMissionSectionProps> = ({
         setProfile(finalProfile);
         setReading(finalReading);
         setInspectedSephira(finalProfile.primarySephira);
-        window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
+        recordConsultationHappened();
         try {
           localStorage.setItem(
             KABBALAH_STORAGE_KEY,
@@ -1024,8 +1025,8 @@ export const KabbalahMissionSection: React.FC<KabbalahMissionSectionProps> = ({
               <>
                 <span className="text-purple-300/85">
                   {language === "en"
-                    ? `Free consultations remaining (valid for all portal readings): ${remainingFree} of ${freeLimit}`
-                    : `Consultas gratuitas disponibles (para todo tipo de consultas): ${remainingFree} de ${freeLimit}`}
+                    ? `Free studies remaining (combinable across Kabalah, Dreams, Compatibility, Natal Chart, Past Lives & 3-Card Tarot): ${remainingFree} of ${freeLimit}`
+                    : `Estudios gratuitos disponibles (combinables entre Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas y 3 Cartas): ${remainingFree} de ${freeLimit}`}
                 </span>
                 <button
                   type="button"
@@ -1042,8 +1043,8 @@ export const KabbalahMissionSection: React.FC<KabbalahMissionSectionProps> = ({
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                   <span>
                     {language === "en"
-                      ? `Free consultations used (${freeLimit}/${freeLimit})`
-                      : `Consultas gratuitas agotadas (${freeLimit}/${freeLimit})`}
+                      ? `Free promo studies used (${freeLimit}/${freeLimit})`
+                      : `Estudios gratuitos de la promo agotados (${freeLimit}/${freeLimit})`}
                   </span>
                 </span>
                 <button
