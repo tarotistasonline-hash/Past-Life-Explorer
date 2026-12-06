@@ -758,7 +758,7 @@ export const AdminConfigModal: React.FC<AdminConfigModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[10px] font-cinzel text-purple-300 block mb-1">
-                    Consultas Gratis (Todo el Portal, incl. Tarot del Día)
+                    Consultas Gratis
                   </label>
                   <select
                     value={formCfg.freeConsultationsLimit}
@@ -773,8 +773,6 @@ export const AdminConfigModal: React.FC<AdminConfigModalProps> = ({
                     <option value={1}>1 consulta gratis</option>
                     <option value={2}>2 consultas gratis</option>
                     <option value={3}>3 consultas gratis</option>
-                    <option value={5}>5 consultas gratis</option>
-                    <option value={10}>10 consultas gratis</option>
                   </select>
                 </div>
                 <div>

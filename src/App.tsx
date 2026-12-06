@@ -14,7 +14,7 @@ import { StarfieldBackground } from "./components/StarfieldBackground";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 import { savePastLifeToGrimorio } from "./lib/grimorioStorage";
 import { useLanguage } from "./context/LanguageContext";
-import { ShieldAlert, Eye, Sparkles, Compass, Lock, Orbit, CloudMoon, HeartHandshake, ArrowUpRight } from "lucide-react";
+import { ShieldAlert, Eye, Sparkles, Radio, Compass, Lock, Orbit, CloudMoon, HeartHandshake, ArrowUpRight } from "lucide-react";
 import { PortalModuleModal, PortalPanelId } from "./components/PortalModuleModal";
 import { audio } from "./lib/audio";
 import { isAdminSession, getAdminAuthHeaders, isAuthorizedAdmin, subscribeAdminAuth } from "./lib/adminTracking";
@@ -24,6 +24,7 @@ import {
   getRemainingFreeConsultations,
   incrementFreeConsultationsUsed,
   isConsultationPassUnlocked,
+  recordConsultationHappened,
   PendingConsultation,
   savePendingConsultation,
   getPendingConsultation,
@@ -493,8 +494,12 @@ export default function App() {
         setCurrentPastLife(json.pastLifeDetails);
         setSpelledWord(json.spelledWord || "VIDA PASADA");
         setMode("SPELLING");
-        if (!adminBypass && !isConsultationPassUnlocked(monetizationCfg)) {
-          incrementFreeConsultationsUsed();
+        if (!adminBypass) {
+          if (!isConsultationPassUnlocked(monetizationCfg)) {
+            incrementFreeConsultationsUsed();
+          } else {
+            recordConsultationHappened();
+          }
         }
         fetchVisitsStats();
       } catch (err: unknown) {
@@ -568,8 +573,12 @@ export default function App() {
         setCurrentSpiritResponse(normalized);
         setSpelledWord(normalized.spelledWord);
         setMode("SPELLING");
-        if (!adminBypass && !isConsultationPassUnlocked(monetizationCfg)) {
-          incrementFreeConsultationsUsed();
+        if (!adminBypass) {
+          if (!isConsultationPassUnlocked(monetizationCfg)) {
+            incrementFreeConsultationsUsed();
+          } else {
+            recordConsultationHappened();
+          }
         }
         fetchVisitsStats();
       } catch (err: unknown) {
@@ -813,6 +822,90 @@ export default function App() {
         visitsStats={visitsStats}
       />
 
+      {/* Portal Main Navigation Switcher */}
+      <nav aria-label="Navegación del Portal Místico" className="w-full max-w-5xl flex items-center justify-start lg:justify-center lg:flex-wrap gap-1.5 sm:gap-2 mb-3 z-20 overflow-x-auto py-1.5 px-2.5 bg-black/40 border border-purple-900/40 rounded-2xl backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel(null)}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === null
+              ? "bg-purple-900/80 text-purple-100 border-purple-400/75 shadow-[0_0_15px_rgba(168,85,247,0.35)]"
+              : "text-purple-300 hover:text-purple-100 hover:bg-purple-950/50 border-purple-500/35"
+          }`}
+        >
+          <Radio className="w-3.5 h-3.5 text-purple-300" />
+          <span>{t("navOuija")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel("TAROT")}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === "TAROT"
+              ? "bg-gradient-to-r from-fuchsia-700 to-pink-700 text-white border-fuchsia-300/75 shadow-[0_0_15px_rgba(217,70,239,0.4)]"
+              : "text-fuchsia-300 hover:text-fuchsia-100 hover:bg-fuchsia-950/40 border-fuchsia-500/35"
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-fuchsia-300" />
+          <span>{t("navTarot")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel("NATAL")}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === "NATAL"
+              ? "bg-amber-950/85 text-amber-100 border-amber-400/75 shadow-[0_0_15px_rgba(245,158,11,0.35)]"
+              : "text-amber-300 hover:text-amber-100 hover:bg-amber-950/40 border-amber-500/35"
+          }`}
+        >
+          <Orbit className="w-3.5 h-3.5 text-amber-300" />
+          <span>{t("navNatal")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel("CABALA")}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === "CABALA"
+              ? "bg-emerald-950/85 text-emerald-100 border-emerald-400/75 shadow-[0_0_15px_rgba(16,185,129,0.35)]"
+              : "text-emerald-300 hover:text-emerald-100 hover:bg-emerald-950/40 border-emerald-500/35"
+          }`}
+          title="Kabalah — Tu Misión de Vida (Árbol de la Vida)"
+        >
+          <Compass className="w-3.5 h-3.5 text-emerald-300" />
+          <span>Kabalah</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel("DREAMS")}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === "DREAMS"
+              ? "bg-indigo-950/85 text-indigo-100 border-indigo-400/75 shadow-[0_0_15px_rgba(99,102,241,0.35)]"
+              : "text-indigo-300 hover:text-indigo-100 hover:bg-indigo-950/40 border-indigo-500/35"
+          }`}
+          title="Significado de los Sueños"
+        >
+          <CloudMoon className="w-3.5 h-3.5 text-indigo-300" />
+          <span>Sueños</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePortalPanel("COMPATIBILITY")}
+          className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap shrink-0 border ${
+            activePortalPanel === "COMPATIBILITY"
+              ? "bg-rose-950/85 text-rose-100 border-rose-400/75 shadow-[0_0_15px_rgba(244,63,94,0.35)]"
+              : "text-rose-300 hover:text-rose-100 hover:bg-rose-950/40 border-rose-500/35"
+          }`}
+          title="Compatibilidad Amorosa y Societaria"
+        >
+          <HeartHandshake className="w-3.5 h-3.5 text-rose-300" />
+          <span>{language === "en" ? "Compatibility" : language === "pt" ? "Compatibilidade" : language === "fr" ? "Compatibilité" : language === "it" ? "Compatibilità" : language === "de" ? "Kompatibilität" : "Compatibilidad"}</span>
+        </button>
+      </nav>
+
       {/* Main Content Area */}
       <main className="w-full max-w-4xl flex flex-col items-center space-y-6 z-20 my-auto">
         {/* Error Alert if any */}
@@ -902,8 +995,8 @@ export default function App() {
             language === "en"
               ? {
                   heading: "Other Portal Panels",
-                  sub: "Open Daily Tarot, Natal Chart, Kabalah, Dream Interpretation, or Love & Business Compatibility.",
-                  tarotDesc: "Daily arcana, 3-card karmic spread, and 22 voice-guided cards.",
+                  sub: "Open Tarot (Daily Arcana always free), Natal Chart, Kabalah, Dream Interpretation, or Love & Business Compatibility.",
+                  tarotDesc: "Daily arcana (always free), 3-card karmic spread, and 22 voice-guided cards.",
                   natalDesc: "Planetary wheel, Sun, Moon, Ascendant, voice, and PDF export.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Tree of Life, natal Sephira, Gematria, and spiritual Tikkun.",
@@ -915,8 +1008,8 @@ export default function App() {
               : language === "pt"
               ? {
                   heading: "Outros Painéis do Portal",
-                  sub: "Abra Tarot do Dia, Mapa Astral, Kabalah, Significado dos Sonhos ou Compatibilidade.",
-                  tarotDesc: "Arcano do dia, tiragem de 3 cartas e 22 arcanos com voz.",
+                  sub: "Abra Tarot (Arcano do dia sempre grátis), Mapa Astral, Kabalah, Significado dos Sonhos ou Compatibilidade.",
+                  tarotDesc: "Arcano do dia (sempre grátis), tiragem de 3 cartas e 22 arcanos com voz.",
                   natalDesc: "Roda planetária, Sol, Luna, Ascendente, voz e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árvore da Vida, Sefirá natal, Gematria e Tikkun.",
@@ -928,8 +1021,8 @@ export default function App() {
               : language === "fr"
               ? {
                   heading: "Autres Panneaux du Portail",
-                  sub: "Ouvrez Tarot du Jour, Thème Natal, Kabalah, Interprétation des Rêves ou Compatibilité.",
-                  tarotDesc: "Arcane du jour, tirage à 3 cartes et 22 arcanes avec voix.",
+                  sub: "Ouvrez Tarot (Arcane du jour toujours gratuit), Thème Natal, Kabalah, Interprétation des Rêves ou Compatibilité.",
+                  tarotDesc: "Arcane du jour (toujours gratuit), tirage à 3 cartes et 22 arcanes avec voix.",
                   natalDesc: "Roue planétaire, Soleil, Lune, Ascendant, voix et PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Arbre de Vie, Sephira natale, Guématrie et Tikkoun.",
@@ -941,21 +1034,21 @@ export default function App() {
               : language === "it"
               ? {
                   heading: "Altri Pannelli del Portal",
-                  sub: "Apri Tarocchi del Giorno, Tema Natale, Kabalah, Significato dei Sogni o Compatibilità.",
-                  tarotDesc: "Arcano del giorno, stesa a 3 carte e 22 arcani con voce.",
+                  sub: "Apri Tarocchi (Arcano del giorno sempre gratis), Tema Natale, Kabalah, Significato dei Sogni o Compatibilità.",
+                  tarotDesc: "Arcano del giorno (sempre gratis), stesa a 3 carte e 22 arcani con voce.",
                   natalDesc: "Ruota planetaria, Sole, Luna, Ascendente, voce e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Albero della Vita, Sefira natale, Gematria e Tikkun.",
                   dreamsTitle: "Significato dei Sogni",
-                  dreamsDesc: "Decodifica le tue visioni noturne e messaggi astrali.",
+                  dreamsDesc: "Decodifica le tue visioni notturne e messaggi astrali.",
                   compatibilityTitle: "Compatibilità Amorosa e Societaria",
                   compatibilityDesc: "Sinastria e numerologia per coppie, alleanze e società.",
                 }
               : language === "de"
               ? {
                   heading: "Weitere Portal-Panels",
-                  sub: "Öffne Tages-Tarot, Geburtshoroskop, Kabalah, Traumdeutung oder Kompatibilität.",
-                  tarotDesc: "Tagesarkana, 3-Karten-Legung und 22 Arkana mit Stimme.",
+                  sub: "Öffne Tarot (Tagesarkana immer kostenlos), Geburtshoroskop, Kabalah, Traumdeutung oder Kompatibilität.",
+                  tarotDesc: "Tagesarkana (immer gratis), 3-Karten-Legung und 22 Arkana mit Stimme.",
                   natalDesc: "Planetenrad, Sonne, Mond, Aszendent, Stimme und PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Lebensbaum, Geburts-Sephira, Gematrie und Tikkun.",
@@ -966,8 +1059,8 @@ export default function App() {
                 }
               : {
                   heading: "Otros Paneles del Portal",
-                  sub: "Abre Tarot del Día, Carta Natal, Kabalah, Significado de los Sueños o Compatibilidad Amorosa y Societaria.",
-                  tarotDesc: "Arcano del día, tirada de 3 cartas y 22 arcanos con voz.",
+                  sub: "Abre Tarot (Arcano del día siempre gratis), Carta Natal, Kabalah, Significado de los Sueños o Compatibilidad Amorosa y Societaria.",
+                  tarotDesc: "Arcano del día (siempre gratis), tirada de 3 cartas y 22 arcanos con voz.",
                   natalDesc: "Rueda planetaria, Sol, Luna, Ascendente y PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árbol de la Vida, Sefirá natal, Gematría y Tikkún.",
@@ -1247,8 +1340,8 @@ export default function App() {
                   Tienes acceso ilimitado sin restricciones. Tus visitantes visualizan las opciones de Mercado Pago y PayPal dentro del panel tras{" "}
                   {monetizationCfg.freeConsultationsLimit}{" "}
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "estudio gratuito en cualquier módulo del portal (incluyendo el Tarot del Día)."
-                    : "estudios gratuitos combinados (Tarot del Día, Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal o Vidas Pasadas)."}
+                    ? "estudio gratuito en cualquier módulo del portal (el Arcano del Día siempre es gratis)."
+                    : "estudios gratuitos combinados (Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas o Tirada de 3 Cartas). El Arcano del Día siempre es gratis."}
                 </p>
               </div>
               <button
@@ -1269,8 +1362,8 @@ export default function App() {
                 </span>
                 <p className="text-purple-200/90 text-xs sm:text-sm leading-relaxed font-gothic">
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "Tu primer estudio en el portal (incluyendo Tarot del Día) es 100% gratuito. Desbloquea lecturas ilimitadas e instalación de la App con Mercado Pago o PayPal."
-                    : `Promoción de ${monetizationCfg.freeConsultationsLimit} estudios gratuitos combinables entre Tarot del Día, Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal y Vidas Pasadas.`}
+                    ? "Tu primer estudio en el portal es 100% gratuito y el Arcano del Día siempre es gratis. Desbloquea lecturas ilimitadas e instalación de la App con Mercado Pago o PayPal."
+                    : `Promoción de ${monetizationCfg.freeConsultationsLimit} estudios gratuitos combinables entre Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas y Tirada de 3 Cartas (el Arcano del Día siempre es gratis).`}
                 </p>
               </div>
               <button

@@ -83,28 +83,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
   const [cosmicDateStr, setCosmicDateStr] = useState("");
 
   const autoNarrateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const hasRecordedDailyRevealRef = useRef(false);
-  const hasConsumedDailyQuotaRef = useRef(false);
-  const isQuotaExhausted =
-    isPaywallEnabled && !isCreatorUnlimited && !isPassUnlocked && remainingFree <= 0;
-
-  const consumeTarotQuota = (onceForDailyView = false): boolean => {
-    if (isQuotaExhausted) {
-      onOpenPaywall?.();
-      return false;
-    }
-    if (isPaywallEnabled && !isCreatorUnlimited && !isPassUnlocked) {
-      if (onceForDailyView) {
-        if (!hasConsumedDailyQuotaRef.current) {
-          hasConsumedDailyQuotaRef.current = true;
-          onConsumeFreeConsultation?.();
-        }
-      } else {
-        onConsumeFreeConsultation?.();
-      }
-    }
-    return true;
-  };
 
   const locale = language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "fr" ? "fr-FR" : language === "it" ? "it-IT" : language === "de" ? "de-DE" : "es-AR";
 
@@ -203,22 +181,12 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
     if (isPlayingVoice) {
       handleStopVoice();
     } else {
-      if (!consumeTarotQuota(true)) return;
-      if (!hasRecordedDailyRevealRef.current) {
-        hasRecordedDailyRevealRef.current = true;
-        void recordClientTarotConsultation();
-      }
       audio.fadeOutForSelection();
       startNaturalNarration(currentArcana);
     }
   };
 
   const handleNarrateSpecificSection = (sectionType: "MESSAGE" | "MARSEILLE" | "ADVICE" | "LIGHT_SHADOW") => {
-    if (!consumeTarotQuota(true)) return;
-    if (!hasRecordedDailyRevealRef.current) {
-      hasRecordedDailyRevealRef.current = true;
-      void recordClientTarotConsultation();
-    }
     audio.fadeOutForSelection();
     audio.stopTarotNarration();
     setIsPlayingVoice(true);
@@ -255,10 +223,9 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
   const handleFlipCard = () => {
     if (isShuffling) return;
-    const willBeFlipped = !isFlipped;
-    if ((willBeFlipped || isQuotaExhausted) && !consumeTarotQuota(true)) return;
     triggerHaptic(HAPTIC_PATTERNS.tarotCardFlip);
     setIsFlipping(true);
+    const willBeFlipped = !isFlipped;
     if (willBeFlipped) {
       audio.fadeOutForSelection();
       audio.primeSpeech();
@@ -274,10 +241,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
     // Natural revelation narration
     if (willBeFlipped) {
-      if (!hasRecordedDailyRevealRef.current) {
-        hasRecordedDailyRevealRef.current = true;
-        void recordClientTarotConsultation();
-      }
       if (autoNarrateTimeoutRef.current) clearTimeout(autoNarrateTimeoutRef.current);
       autoNarrateTimeoutRef.current = setTimeout(() => {
         startNaturalNarration(currentArcana);
@@ -311,7 +274,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
   const handleShuffleDeck = () => {
     if (isShuffling) return;
-    if (!consumeTarotQuota(false)) return;
     void recordClientTarotConsultation();
     audio.fadeOutForSelection();
     audio.primeSpeech();
@@ -340,7 +302,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
   const handleDrawPersonalCard = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (isShuffling || isDrawing) return;
-    if (!consumeTarotQuota(false)) return;
     audio.fadeOutForSelection();
     audio.primeSpeech();
     setIsDrawing(true);
@@ -372,7 +333,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
         nextCard = data.arcana;
         window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
       } else {
-        void recordClientTarotConsultation();
         const raw = getRandomArcana(currentArcana.id, language);
         const coherent = getCoherentTarotDrawFallback(
           raw,
@@ -397,7 +357,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
       }, 1850);
     } catch {
       // Fallback
-      void recordClientTarotConsultation();
       setTimeout(() => {
         const raw = getRandomArcana(currentArcana.id, language);
         const coherent = getCoherentTarotDrawFallback(
@@ -423,7 +382,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
   const handleResetToUniversal = () => {
     handleStopVoice();
-    if (!consumeTarotQuota(true)) return;
     audio.primeSpeech();
     setIsFlipping(true);
     audio.playCardShuffle();
@@ -480,7 +438,6 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
   const handleSelectCardFromDeck = (card: DailyArcana): boolean => {
     if (isShuffling) return false;
-    if (!consumeTarotQuota(false)) return false;
     void recordClientTarotConsultation();
     const localized = getLocalizedArcana(card, language);
     audio.fadeOutForSelection();
@@ -569,6 +526,9 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
               <h2 className="text-lg sm:text-xl font-cinzel font-bold text-amber-200 tracking-wide">
                 {t("tarotTitle")}
               </h2>
+              <span className="text-[10px] font-cinzel font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-500/45">
+                {language === "en" ? "Daily Arcana Always Free" : "Arcano del día siempre gratis"}
+              </span>
             </div>
             <p className="text-xs text-purple-300/80 font-gothic">
               {cosmicDateStr || t("tarotSubtitle")}
@@ -720,7 +680,7 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
               {/* Card Inner Wrapper with 3D Rotate */}
               <div
                 className={`w-full h-full rounded-2xl relative transition-transform duration-700 transform-style-3d shadow-2xl group-hover:scale-[1.03] ${
-                  isFlipped && !isQuotaExhausted ? "rotate-y-0" : "rotate-y-180"
+                  isFlipped ? "rotate-y-0" : "rotate-y-180"
                 }`}
               >
                 {/* === CARD FRONT (Tarot de Marsella Woodcut with Living Candlelight Flicker) === */}
@@ -808,66 +768,39 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
 
         {/* Right: Rich Esoteric Guidance & Wisdom */}
         <div className="md:col-span-7 flex flex-col justify-between space-y-4">
-          {!isFlipped || isShuffling || isQuotaExhausted ? (
+          {!isFlipped || isShuffling ? (
             <div className="bg-black/45 border border-purple-800/60 rounded-2xl p-6 sm:p-8 min-h-[300px] flex flex-col items-center justify-center text-center space-y-4 animate-fade-in">
               <div className="w-16 h-16 rounded-full border-2 border-amber-400/50 bg-purple-950/70 flex items-center justify-center shadow-[0_0_24px_rgba(251,191,36,0.25)]">
-                {isQuotaExhausted ? (
-                  <Lock className="w-7 h-7 text-amber-300 animate-pulse" />
-                ) : (
-                  <Eye className="w-7 h-7 text-amber-300 animate-pulse" />
-                )}
+                <Eye className="w-7 h-7 text-amber-300 animate-pulse" />
               </div>
               <div className="space-y-1.5 max-w-md">
                 <h3 className="text-lg sm:text-xl font-cinzel font-bold text-amber-200">
-                  {isShuffling
-                    ? "Barajando los Arcanos Mayores..."
-                    : isQuotaExhausted
-                    ? language === "en"
-                      ? `Free Studies Used (${freeLimit}/${freeLimit})`
-                      : `Estudios gratuitos completados (${freeLimit}/${freeLimit})`
-                    : "El Arcano está revertido"}
+                  {isShuffling ? "Barajando los Arcanos Mayores..." : "El Arcano está revertido"}
                 </h3>
                 <p className="text-xs sm:text-sm font-gothic text-purple-300/90 leading-relaxed">
                   {isShuffling
                     ? "Concentra tu intención mientras las cartas giran en el plano astral."
-                    : isQuotaExhausted
-                    ? language === "en"
-                      ? "Unlock the Akashic Pass to continue reading Daily Tarot and all portal modules without limits."
-                      : "Desbloquea el Pase Akáshico para continuar consultando el Tarot del Día y todos los módulos del portal sin límites."
                     : "Toca la carta o presiona el botón para darla vuelta y revelar su figura junto con su mensaje."}
                 </p>
               </div>
               {!isShuffling && (
                 <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                  {isQuotaExhausted ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenPaywall?.()}
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-neutral-950 text-xs font-cinzel font-bold tracking-wider uppercase border border-amber-200/80 transition flex items-center space-x-1.5 cursor-pointer shadow-[0_0_20px_rgba(245,158,11,0.45)]"
-                    >
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>{language === "en" ? "Unlock Unlimited Access" : "Desbloquear Acceso Ilimitado"}</span>
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handleFlipCard}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white text-xs font-cinzel font-bold tracking-wide border border-violet-300/60 transition flex items-center space-x-1.5 cursor-pointer shadow-lg"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Voltear y Revelar Mensaje</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={openArcanarioPanel}
-                        className="px-4 py-2 rounded-xl bg-violet-900/75 hover:bg-violet-800/85 border border-violet-500/45 text-violet-100 text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer"
-                      >
-                        <BookOpen className="w-3.5 h-3.5 text-violet-200" />
-                        <span>{t("tarotViewAllArcana")}</span>
-                      </button>
-                    </>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleFlipCard}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 hover:from-violet-500 hover:to-purple-600 text-white text-xs font-cinzel font-bold tracking-wide border border-violet-300/60 transition flex items-center space-x-1.5 cursor-pointer shadow-lg"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Voltear y Revelar Mensaje</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openArcanarioPanel}
+                    className="px-4 py-2 rounded-xl bg-violet-900/75 hover:bg-violet-800/85 border border-violet-500/45 text-violet-100 text-xs font-cinzel font-semibold transition flex items-center space-x-1.5 cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-violet-200" />
+                    <span>{t("tarotViewAllArcana")}</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -1239,8 +1172,8 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
               <>
                 <span className="text-purple-300/85">
                   {language === "en"
-                    ? `Shared promo studies left (Daily Tarot, 3-Card Spread, Kabalah, Dreams, Compatibility, Natal Chart & Past Lives): ${remainingFree} of ${freeLimit}`
-                    : `Estudios gratuitos combinables disponibles (Tarot del Día, Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal y Vidas Pasadas): ${remainingFree} de ${freeLimit}`}
+                    ? `Daily Arcana is always free · Shared promo studies left (3-Card Spread, Kabalah, Dreams, Compatibility, Natal Chart & Past Lives): ${remainingFree} of ${freeLimit}`
+                    : `El Arcano del Día siempre es gratis · Estudios gratuitos combinables disponibles (Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal y Vidas Pasadas): ${remainingFree} de ${freeLimit}`}
                 </span>
                 <button
                   type="button"
@@ -1257,8 +1190,8 @@ export const DailyTarotCard: React.FC<DailyTarotCardProps> = ({
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                   <span>
                     {language === "en"
-                      ? `Promo free studies used (${freeLimit}/${freeLimit})`
-                      : `Estudios gratuitos de la promo agotados (${freeLimit}/${freeLimit})`}
+                      ? `Daily Arcana remains free · Promo free studies used (${freeLimit}/${freeLimit})`
+                      : `El Arcano del Día sigue siendo gratis · Estudios gratuitos de la promo agotados (${freeLimit}/${freeLimit})`}
                   </span>
                 </span>
                 <button

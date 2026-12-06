@@ -33,7 +33,7 @@ import { audio } from "../lib/audio";
 import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
 import { copyMysticShareText, downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
-import { recordConsultationHappened, notifyConsultationRecorded } from "../lib/monetization";
+import { recordConsultationHappened } from "../lib/monetization";
 
 export const COMPATIBILITY_STORAGE_KEY = "ouija_compatibility_saved_v1";
 
@@ -580,8 +580,6 @@ export const CompatibilityPanel: React.FC<CompatibilityPanelProps> = ({
         const data = await res.json();
         finalProfile = data.profile || localProfile;
         finalReading = data.reading || localReading;
-        notifyConsultationRecorded();
-      } else {
         recordConsultationHappened();
       }
 
@@ -604,7 +602,6 @@ export const CompatibilityPanel: React.FC<CompatibilityPanelProps> = ({
       console.error("Compatibility analysis fallback:", err);
       setProfile(localProfile);
       setReading(localReading);
-      recordConsultationHappened();
       if (isPaywallEnabled && !isPassUnlocked && !isCreatorUnlimited) {
         onConsumeFreeConsultation?.();
       }

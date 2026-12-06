@@ -36,7 +36,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { audio } from "../lib/audio";
 import { downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
-import { recordConsultationHappened, notifyConsultationRecorded } from "../lib/monetization";
+import { recordConsultationHappened } from "../lib/monetization";
 import natalChartBgImg from "../assets/images/natal_chart_bg_1795566263288.jpg";
 
 export interface NatalRequestPayload {
@@ -386,7 +386,7 @@ export const NatalChartSection: React.FC<NatalChartSectionProps> = ({
         window.clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
-          notifyConsultationRecorded();
+          recordConsultationHappened();
           if (data?.reading) {
             finalReading = {
               ...localReading,
@@ -400,12 +400,9 @@ export const NatalChartSection: React.FC<NatalChartSectionProps> = ({
               // ignore
             }
           }
-        } else {
-          recordConsultationHappened();
         }
       } catch {
         // gracefully keep deterministic reading
-        recordConsultationHappened();
       } finally {
         setIsEnhancing(false);
         if (autoNarrateRef.current) {

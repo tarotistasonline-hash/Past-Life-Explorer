@@ -12,7 +12,10 @@ import {
   Minimize2,
   Music,
   Mail,
-  Trash2
+  Trash2,
+  SlidersHorizontal,
+  Smartphone,
+  Check
 } from "lucide-react";
 import { audio } from "../lib/audio";
 import { VisitsStats } from "../types";
@@ -31,6 +34,7 @@ import { CountryVisitsCard } from "./CountryVisitsCard";
 interface AtmosphereControlsProps {
   fogOn: boolean;
   setFogOn: (on: boolean) => void;
+  onOpenKabbalah?: () => void;
   onOpenPaywall?: () => void;
   visitsStats: VisitsStats | null;
 }
@@ -38,12 +42,14 @@ interface AtmosphereControlsProps {
 export const AtmosphereControls: React.FC<AtmosphereControlsProps> = ({
   fogOn,
   setFogOn,
+  onOpenKabbalah,
   onOpenPaywall,
   visitsStats,
 }) => {
   const { t, language } = useLanguage();
   const [isAudioMuted, setIsAudioMuted] = useState(false);
   const [isDroneActive, setIsDroneActive] = useState<boolean>(() => audio.getIsDroneRunning());
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showVisitsModal, setShowVisitsModal] = useState(false);
   const [showAdminConfigModal, setShowAdminConfigModal] = useState(false);
@@ -193,230 +199,425 @@ export const AtmosphereControls: React.FC<AtmosphereControlsProps> = ({
 
   return (
     <>
-      {/* Top Header Bar: Full Aesthetic Mystical Controls Bar */}
-      <header className="w-full max-w-4xl flex flex-col gap-2.5 px-3 sm:px-4 py-3 bg-[#0c0816]/90 border border-purple-900/50 rounded-2xl backdrop-blur-md mb-3 shadow-2xl text-purple-200 z-30">
-        {/* Row 1: Logo + Title + Visitors + Moon + Xmas + Install App + Language */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Title / Logo */}
-          <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleLogoClick}
-              title="Tabla Ouija - Registros Akáshicos"
-              className="w-9 h-9 rounded-full bg-purple-950/90 border border-purple-500/60 flex items-center justify-center shadow-[0_0_12px_rgba(168,85,247,0.3)] shrink-0 cursor-pointer hover:border-amber-400 transition animate-mystic-float"
-            >
-              <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-amber-200 to-purple-200 animate-spectral-shimmer font-cinzel">RA</span>
-            </button>
-            <div className="leading-tight">
-              <h1 className="font-decorative font-bold text-xs sm:text-sm md:text-base text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-purple-100 to-fuchsia-300 animate-spectral-shimmer tracking-wide drop-shadow-[0_0_12px_rgba(192,132,252,0.28)]">
-                {t("appTitle")}
-              </h1>
-              <p className="text-[9px] sm:text-[10px] text-purple-300/85 font-gothic font-medium hidden sm:block tracking-widest uppercase animate-rune-breath">
-                {t("appSubtitle")}
-              </p>
-            </div>
-          </div>
-
-          {/* Primary Status & Utility Badges */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-gothic">
-            {/* Visitor Counter Badge */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                setShowVisitsModal(true);
-              }}
-              title={t("realVisitsTitle")}
-              className="flex items-center space-x-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-purple-950/70 hover:bg-purple-900/70 border border-purple-600/40 hover:border-purple-400/60 text-purple-200 text-xs font-gothic shadow-[0_0_10px_rgba(147,51,247,0.2)] transition cursor-pointer select-none shrink-0"
-            >
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <Eye className="w-3.5 h-3.5 text-purple-300 shrink-0" />
-              <span className="font-cinzel font-semibold text-purple-100">{formattedVisits}</span>
-              <span className="hidden md:inline text-[11px] text-purple-300/80">{t("realVisits")}</span>
-              <span className="text-purple-500/70 hidden sm:inline">·</span>
-              <span className="font-cinzel font-bold text-emerald-300 hidden sm:inline">{formattedOnline}</span>
-            </button>
-
-            {/* Real-time Moon Phase Widget */}
-            <MoonPhaseWidget />
-
-            {/* Christmas Tree Festive Widget with Vigilant Glowing Lights */}
-            <button
-              type="button"
-              onClick={openXmasModal}
-              title="Arbolito Místico de Navidad con Bendición Sonora y Luces Vigilantes"
-              className="flex items-center space-x-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-950/90 via-red-950/80 to-emerald-950/90 border border-emerald-500/60 hover:border-amber-400 text-amber-200 text-xs font-gothic shadow-[0_0_12px_rgba(16,185,129,0.35)] transition cursor-pointer shrink-0"
-            >
-              <span className="text-sm select-none">🎄</span>
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-              </span>
-            </button>
-
-            {/* Install Mobile App Button */}
-            <PWAInstallButton onOpenPaywall={onOpenPaywall} />
-
-            {/* Single Clean Language Selector */}
-            <LanguageSelector compact />
+      {/* Top Header Bar: Clean, Single-row & Uncluttered for Mobile and Desktop */}
+      <header className="w-full max-w-4xl flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#0c0816]/90 border border-purple-900/50 rounded-2xl backdrop-blur-md mb-3 shadow-2xl text-purple-200">
+        {/* Title / Logo */}
+        <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+          <button 
+            type="button"
+            onClick={handleLogoClick}
+            title="Tabla Ouija - Registros Akáshicos"
+            className="w-8 h-8 rounded-full bg-purple-950/90 border border-purple-500/60 flex items-center justify-center shadow-[0_0_12px_rgba(168,85,247,0.3)] shrink-0 cursor-pointer hover:border-amber-400 transition animate-mystic-float"
+          >
+            <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-amber-200 to-purple-200 animate-spectral-shimmer font-cinzel">RA</span>
+          </button>
+          <div className="leading-tight">
+            <h1 className="font-decorative font-bold text-xs sm:text-sm md:text-base text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-purple-100 to-fuchsia-300 animate-spectral-shimmer tracking-wide drop-shadow-[0_0_12px_rgba(192,132,252,0.28)]">
+              {t("appTitle")}
+            </h1>
+            <p className="text-[9px] sm:text-[10px] text-purple-300/85 font-gothic font-medium hidden sm:block tracking-widest uppercase animate-rune-breath">
+              {t("appSubtitle")}
+            </p>
           </div>
         </div>
 
-        {/* Row 2: Signature Aesthetic Atmosphere & Ritual Controls */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-between gap-1.5 pt-2 border-t border-purple-900/40 text-xs font-gothic">
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {/* Ethereal Drone Music */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                toggleDrone();
-              }}
-              title="Música Etérea (Frecuencia Theta)"
-              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer ${
-                isDroneActive
-                  ? "bg-purple-900/80 border-purple-400/70 text-amber-200 shadow-[0_0_12px_rgba(168,85,247,0.35)]"
-                  : "bg-purple-950/60 hover:bg-purple-900/70 border-purple-800/50 text-purple-300"
-              }`}
-            >
-              <Music className={`w-3.5 h-3.5 ${isDroneActive ? "text-amber-300 animate-pulse" : "text-purple-400"}`} />
-              <span className="hidden sm:inline font-cinzel text-[11px] font-semibold">Música</span>
-            </button>
+        {/* Essential Primary Controls: Visits Badge + Xmas + Language + Settings Button */}
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-gothic">
+          {/* Visitor Counter Badge */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(HAPTIC_PATTERNS.click);
+              setShowVisitsModal(true);
+            }}
+            title={t("realVisitsTitle")}
+            className="flex items-center space-x-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-purple-950/70 hover:bg-purple-900/70 border border-purple-600/40 hover:border-purple-400/60 text-purple-200 text-xs font-gothic shadow-[0_0_10px_rgba(147,51,247,0.2)] transition cursor-pointer select-none shrink-0"
+          >
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <Eye className="w-3.5 h-3.5 text-purple-300 shrink-0" />
+            <span className="font-cinzel font-semibold text-purple-100">{formattedVisits}</span>
+            <span className="hidden md:inline text-[11px] text-purple-300/80">{t("realVisits")}</span>
+            <span className="text-purple-500/70 hidden sm:inline">·</span>
+            <span className="font-cinzel font-bold text-emerald-300 hidden sm:inline">{formattedOnline}</span>
+          </button>
 
-            {/* Welcome Voice */}
-            <button
-              type="button"
-              onClick={toggleWelcomeVoice}
-              title="Voz Solemne de Bienvenida"
-              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer ${
-                isSpeakingVoice
-                  ? "bg-amber-950/70 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.35)] animate-pulse"
-                  : "bg-purple-950/60 hover:bg-purple-900/70 border-purple-800/50 text-purple-300"
-              }`}
-            >
-              <Volume2 className={`w-3.5 h-3.5 ${isSpeakingVoice ? "text-amber-300 animate-bounce" : "text-purple-400"}`} />
-              <span className="hidden sm:inline font-cinzel text-[11px] font-semibold">Voz</span>
-            </button>
+          {/* Christmas Tree Festive Widget with Vigilant Glowing Lights */}
+          <button
+            type="button"
+            onClick={openXmasModal}
+            title="Arbolito Místico de Navidad con Bendición Sonora y Luces Vigilantes"
+            className="flex items-center space-x-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-950/90 via-red-950/80 to-emerald-950/90 border border-emerald-500/60 hover:border-amber-400 text-amber-200 text-xs font-gothic shadow-[0_0_12px_rgba(16,185,129,0.35)] transition cursor-pointer shrink-0"
+          >
+            <span className="text-sm select-none">🎄</span>
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
+          </button>
 
-            {/* Sound FX Mute/Unmute */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                toggleSound();
-              }}
-              title={!isAudioMuted ? "Silenciar efectos" : "Activar efectos"}
-              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer ${
-                !isAudioMuted
-                  ? "bg-purple-900/75 border-purple-500/60 text-purple-100 shadow-[0_0_10px_rgba(168,85,247,0.25)]"
-                  : "bg-neutral-900/70 border-neutral-700/60 text-neutral-400"
-              }`}
-            >
-              {!isAudioMuted ? <Volume2 className="w-3.5 h-3.5 text-purple-300" /> : <VolumeX className="w-3.5 h-3.5 text-neutral-500" />}
-              <span className="hidden md:inline font-cinzel text-[11px] font-semibold">
-                {!isAudioMuted ? "Sonido" : "Mute"}
+          {/* Compact Language Selector Dropdown */}
+          <LanguageSelector compact />
+
+          {/* Unified Settings / Menu Button */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(HAPTIC_PATTERNS.click);
+              setShowSettingsModal(true);
+            }}
+            title="Ajustes de Sonido, Bruma, Ayuda y Herramientas"
+            className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border font-cinzel font-semibold text-xs transition cursor-pointer shadow-[0_0_12px_rgba(168,85,247,0.25)] shrink-0 ${
+              showSettingsModal
+                ? "bg-purple-800 text-white border-purple-300"
+                : isDroneActive || isSpeakingVoice || fogOn
+                ? "bg-purple-950/90 hover:bg-purple-900 border-amber-500/60 text-amber-200"
+                : "bg-purple-950/70 hover:bg-purple-900/80 border-purple-700/60 text-purple-200"
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-purple-300" />
+            <span className="hidden sm:inline">Ajustes</span>
+            {(isDroneActive || isSpeakingVoice || fogOn) && (
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Unified Settings & Atmosphere Modal */}
+      {showSettingsModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
+          onClick={() => setShowSettingsModal(false)}
+        >
+          <div
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#0d081a] border border-purple-500/50 rounded-3xl p-4 sm:p-6 text-purple-100 shadow-[0_0_60px_rgba(168,85,247,0.35)] space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-purple-900/60 pb-3">
+              <div className="flex items-center space-x-2.5">
+                <div className="p-2 rounded-xl bg-purple-950/80 border border-purple-600/50 text-purple-300 shadow-[0_0_10px_rgba(168,85,247,0.3)]">
+                  <SlidersHorizontal className="w-5 h-5 text-purple-300" />
+                </div>
+                <div>
+                  <h2 className="font-cinzel font-bold text-base sm:text-lg text-purple-100">
+                    Ajustes y Atmósfera Mística
+                  </h2>
+                  <p className="text-[11px] font-gothic text-purple-300/80">
+                    Personaliza sonido, visuales, herramientas y memoria
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSettingsModal(false)}
+                className="p-1.5 rounded-full bg-purple-950/80 text-purple-300 hover:text-white hover:bg-purple-900 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Section 1: Sonido y Atmósfera */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-cinzel font-bold uppercase tracking-wider text-purple-400 block px-1">
+                Sonido y Atmósfera Astral
               </span>
-            </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* Drone Music */}
+                <button
+                  type="button"
+                  onClick={toggleDrone}
+                  className={`p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 cursor-pointer ${
+                    isDroneActive
+                      ? "bg-purple-950/80 border-purple-400 text-purple-100 shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+                      : "bg-[#140b24]/60 border-purple-900/50 text-purple-300/70 hover:bg-purple-950/40"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className={`p-2 rounded-xl ${isDroneActive ? "bg-purple-800 text-amber-300" : "bg-purple-950/50 text-purple-400"}`}>
+                      <Music className={`w-4 h-4 ${isDroneActive ? "animate-pulse" : ""}`} />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Música Etérea</span>
+                      <span className="text-[10px] font-gothic opacity-80 block">Frecuencia theta</span>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-cinzel font-bold px-2 py-0.5 rounded-lg border ${
+                    isDroneActive
+                      ? "bg-purple-900/80 border-purple-400 text-amber-200"
+                      : "bg-black/30 border-purple-900/60 text-purple-400"
+                  }`}>
+                    {isDroneActive ? "Activa" : "Pausada"}
+                  </span>
+                </button>
 
-            {/* Mystic Fog */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                setFogOn(!fogOn);
-              }}
-              title="Bruma Mística"
-              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer ${
-                fogOn
-                  ? "bg-purple-900/75 border-purple-400/60 text-purple-100 shadow-[0_0_10px_rgba(168,85,247,0.25)]"
-                  : "bg-purple-950/60 hover:bg-purple-900/70 border-purple-800/50 text-purple-300"
-              }`}
-            >
-              <Moon className={`w-3.5 h-3.5 ${fogOn ? "text-amber-300" : "text-purple-400"}`} />
-              <span className="hidden md:inline font-cinzel text-[11px] font-semibold">Bruma</span>
-            </button>
+                {/* Welcome Voice */}
+                <button
+                  type="button"
+                  onClick={toggleWelcomeVoice}
+                  className={`p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 cursor-pointer ${
+                    isSpeakingVoice
+                      ? "bg-amber-950/60 border-amber-400 text-amber-100 shadow-[0_0_15px_rgba(245,158,11,0.3)] animate-pulse"
+                      : "bg-[#140b24]/60 border-purple-900/50 text-purple-300/70 hover:bg-purple-950/40"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className={`p-2 rounded-xl ${isSpeakingVoice ? "bg-amber-900/80 text-amber-200" : "bg-purple-950/50 text-purple-400"}`}>
+                      <Volume2 className={`w-4 h-4 ${isSpeakingVoice ? "animate-bounce" : ""}`} />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Voz de Bienvenida</span>
+                      <span className="text-[10px] font-gothic opacity-80 block">Voz solemne masculina</span>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-cinzel font-bold px-2 py-0.5 rounded-lg border ${
+                    isSpeakingVoice
+                      ? "bg-amber-900/80 border-amber-400 text-amber-200"
+                      : "bg-black/30 border-purple-900/60 text-purple-400"
+                  }`}>
+                    {isSpeakingVoice ? "Hablando" : "Escuchar"}
+                  </span>
+                </button>
 
-            {/* Fullscreen Mode */}
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title="Modo Ritual (Pantalla Completa)"
-              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl border transition cursor-pointer ${
-                isFullscreen
-                  ? "bg-amber-950/70 border-amber-400 text-amber-200"
-                  : "bg-purple-950/60 hover:bg-purple-900/70 border-purple-800/50 text-purple-300"
-              }`}
-            >
-              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5 text-amber-300" /> : <Maximize2 className="w-3.5 h-3.5 text-purple-400" />}
-              <span className="hidden lg:inline font-cinzel text-[11px] font-semibold">Ritual</span>
-            </button>
-          </div>
+                {/* Sound FX */}
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  className={`p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 cursor-pointer ${
+                    !isAudioMuted
+                      ? "bg-purple-950/80 border-purple-400 text-purple-100 shadow-[0_0_15px_rgba(168,85,247,0.25)]"
+                      : "bg-[#140b24]/60 border-purple-900/50 text-purple-300/70 hover:bg-purple-950/40"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className={`p-2 rounded-xl ${!isAudioMuted ? "bg-purple-800 text-purple-200" : "bg-neutral-900 text-neutral-500"}`}>
+                      {!isAudioMuted ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Efectos de Audio</span>
+                      <span className="text-[10px] font-gothic opacity-80 block">Campanas y resonancia</span>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-cinzel font-bold px-2 py-0.5 rounded-lg border ${
+                    !isAudioMuted
+                      ? "bg-purple-900/80 border-purple-400 text-purple-200"
+                      : "bg-neutral-900 border-neutral-700 text-neutral-400"
+                  }`}>
+                    {!isAudioMuted ? "Activos" : "Mute"}
+                  </span>
+                </button>
 
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {/* Guide Modal Trigger */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                setShowGuide(true);
-              }}
-              title={t("guideTitle")}
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/70 border border-purple-800/50 text-purple-200 transition cursor-pointer"
-            >
-              <HelpCircle className="w-3.5 h-3.5 text-purple-300" />
-              <span className="hidden sm:inline font-cinzel text-[11px] font-semibold">Guía</span>
-            </button>
+                {/* Mystic Fog */}
+                <button
+                  type="button"
+                  onClick={() => setFogOn(!fogOn)}
+                  className={`p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 cursor-pointer ${
+                    fogOn
+                      ? "bg-purple-950/80 border-purple-400 text-purple-100 shadow-[0_0_15px_rgba(168,85,247,0.25)]"
+                      : "bg-[#140b24]/60 border-purple-900/50 text-purple-300/70 hover:bg-purple-950/40"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className={`p-2 rounded-xl ${fogOn ? "bg-purple-800 text-purple-200" : "bg-neutral-900 text-neutral-500"}`}>
+                      <Moon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Bruma Mística</span>
+                      <span className="text-[10px] font-gothic opacity-80 block">Niebla astral animada</span>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-cinzel font-bold px-2 py-0.5 rounded-lg border ${
+                    fogOn
+                      ? "bg-purple-900/80 border-purple-400 text-purple-200"
+                      : "bg-black/30 border-purple-900/60 text-purple-400"
+                  }`}>
+                    {fogOn ? "Visible" : "Oculta"}
+                  </span>
+                </button>
 
-            {/* Feedback Mailbox Trigger */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                setShowFeedbackModal(true);
-              }}
-              title="Buzón del Oráculo"
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-amber-950/40 hover:bg-amber-900/50 border border-amber-600/40 text-amber-200 transition cursor-pointer"
-            >
-              <Mail className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden sm:inline font-cinzel text-[11px] font-semibold">Buzón</span>
-            </button>
+                {/* Fullscreen Mode */}
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  className={`p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 cursor-pointer sm:col-span-2 ${
+                    isFullscreen
+                      ? "bg-amber-950/60 border-amber-400 text-amber-100"
+                      : "bg-[#140b24]/60 border-purple-900/50 text-purple-300/70 hover:bg-purple-950/40"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className="p-2 rounded-xl bg-purple-950/60 text-purple-300">
+                      {isFullscreen ? <Minimize2 className="w-4 h-4 text-amber-300" /> : <Maximize2 className="w-4 h-4 text-purple-300" />}
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Modo Ritual (Pantalla Completa)</span>
+                      <span className="text-[10px] font-gothic opacity-80 block">Inmersión total sin distracciones de pantalla</span>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-cinzel font-bold px-2.5 py-0.5 rounded-lg border ${
+                    isFullscreen
+                      ? "bg-amber-900/80 border-amber-400 text-amber-200"
+                      : "bg-black/30 border-purple-900/60 text-purple-300"
+                  }`}>
+                    {isFullscreen ? "Salir" : "Activar"}
+                  </span>
+                </button>
+              </div>
+            </div>
 
-            {/* Clear History Trigger */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(HAPTIC_PATTERNS.click);
-                setHistoryClearedBanner(false);
-                setShowClearHistoryModal(true);
-              }}
-              title="Limpiar Historial Local"
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-red-950/40 hover:bg-red-900/50 border border-red-800/40 text-red-200 transition cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5 text-red-300" />
-              <span className="hidden md:inline font-cinzel text-[11px] font-semibold">Limpiar</span>
-            </button>
+            {/* Section 2: Cosmología y Herramientas */}
+            <div className="space-y-2 pt-1 border-t border-purple-900/50">
+              <span className="text-[10px] font-cinzel font-bold uppercase tracking-wider text-purple-400 block px-1">
+                Cosmología y Herramientas
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* Real-time Moon Phase */}
+                <div className="p-3 rounded-2xl bg-[#140b24]/70 border border-purple-900/50 flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="p-2 rounded-xl bg-indigo-950/70 text-indigo-300 border border-indigo-700/50">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-indigo-100">Fase Lunar</span>
+                      <span className="text-[10px] font-gothic text-indigo-300/80 block">Influencia sobre el oráculo</span>
+                    </div>
+                  </div>
+                  <MoonPhaseWidget />
+                </div>
 
-            {/* Creator Panel Trigger (when authorized) */}
-            {(isCreatorMode || isAdminAuthorized) && (
+                {/* Install Mobile PWA App */}
+                <div className="p-3 rounded-2xl bg-[#140b24]/70 border border-purple-900/50 flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="p-2 rounded-xl bg-purple-950/70 text-purple-300 border border-purple-700/50">
+                      <Smartphone className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Instalar App</span>
+                      <span className="text-[10px] font-gothic text-purple-300/80 block">Acceso directo en celular</span>
+                    </div>
+                  </div>
+                  <PWAInstallButton onOpenPaywall={onOpenPaywall} />
+                </div>
+
+                {/* Guide Button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    setShowGuide(true);
+                  }}
+                  className="p-3 rounded-2xl bg-[#140b24]/70 hover:bg-purple-950/60 border border-purple-900/50 text-left flex items-center justify-between gap-2 cursor-pointer transition sm:col-span-2"
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className="p-2 rounded-xl bg-purple-950/70 text-purple-300 border border-purple-700/50">
+                      <HelpCircle className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-purple-100">Guía de Uso del Portal</span>
+                      <span className="text-[10px] font-gothic text-purple-300/80 block">Aprende a formular preguntas y canalizar los mensajes</span>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-cinzel font-semibold text-purple-300 px-2 py-0.5 rounded-lg bg-purple-950/80 border border-purple-800">
+                    Abrir Guía →
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Section 3: Memoria y Sugerencias */}
+            <div className="space-y-2 pt-1 border-t border-purple-900/50">
+              <span className="text-[10px] font-cinzel font-bold uppercase tracking-wider text-purple-400 block px-1">
+                Soporte y Memoria Local
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* Feedback Mailbox */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    setShowFeedbackModal(true);
+                  }}
+                  className="p-3 rounded-2xl bg-[#140b24]/70 hover:bg-amber-950/40 border border-amber-600/40 text-left flex items-center justify-between gap-2 cursor-pointer transition"
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className="p-2 rounded-xl bg-amber-950/70 text-amber-300 border border-amber-600/50">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-amber-100">Buzón del Oráculo</span>
+                      <span className="text-[10px] font-gothic text-amber-300/80 block">Opiniones y sugerencias</span>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-cinzel font-semibold text-amber-300">Escribir</span>
+                </button>
+
+                {/* Clear Local History */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    setHistoryClearedBanner(false);
+                    setShowClearHistoryModal(true);
+                  }}
+                  className="p-3 rounded-2xl bg-[#140b24]/70 hover:bg-red-950/40 border border-red-800/40 text-left flex items-center justify-between gap-2 cursor-pointer transition"
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <div className="p-2 rounded-xl bg-red-950/70 text-red-300 border border-red-700/50">
+                      <Trash2 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-cinzel font-semibold block text-red-100">Limpiar Historial</span>
+                      <span className="text-[10px] font-gothic text-red-300/80 block">Borrar lecturas guardadas</span>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-cinzel font-semibold text-red-300">Borrar</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Section 4: Portal Record & Creator Mode */}
+            <div className="pt-2 border-t border-purple-900/50 flex flex-wrap items-center justify-between gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => {
-                  triggerHaptic(HAPTIC_PATTERNS.click);
-                  setShowAdminConfigModal(true);
+                  setShowSettingsModal(false);
+                  setShowVisitsModal(true);
                 }}
-                title="Panel del Creador"
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/60 text-amber-200 transition cursor-pointer"
+                className="text-xs font-cinzel text-purple-300/90 hover:text-white flex items-center space-x-1.5 transition cursor-pointer"
               >
-                <Shield className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline font-cinzel text-[11px] font-semibold">Creador</span>
+                <Eye className="w-3.5 h-3.5 text-purple-400" />
+                <span>Ver Estadísticas de Tráfico y Visitas ({formattedVisits})</span>
               </button>
-            )}
+
+              {(isCreatorMode || isAdminAuthorized) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    setShowAdminConfigModal(true);
+                  }}
+                  className="text-xs font-cinzel text-amber-300 hover:text-amber-100 flex items-center space-x-1.5 transition cursor-pointer"
+                >
+                  <Shield className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Panel del Creador</span>
+                </button>
+              )}
+            </div>
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setShowSettingsModal(false)}
+              className="w-full py-2.5 bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white font-cinzel font-semibold text-xs rounded-2xl transition cursor-pointer mt-2"
+            >
+              Listo / Volver al Oráculo
+            </button>
           </div>
         </div>
-      </header>
+      )}
 
       {/* Guide Modal */}
       {showGuide && (

@@ -67,7 +67,7 @@ export type PendingConsultation =
       createdAt: number;
     };
 
-const LOCAL_FALLBACK_KEY = "ouija_monetization_cache_v12";
+const LOCAL_FALLBACK_KEY = "ouija_monetization_cache_v10";
 const FREE_USED_KEY = "ouija_free_consultations_used_v1";
 const PASS_UNLOCKED_KEY = "ouija_pass_unlocked_hash_v1";
 const PASS_UNLOCKED_PROOF_KEY = "ouija_pass_unlocked_proof_v2";
@@ -202,12 +202,6 @@ export function getFreeConsultationsUsed(): number {
   }
 }
 
-export function notifyConsultationRecorded(): void {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
-  }
-}
-
 export function recordConsultationHappened(): void {
   if (typeof window !== "undefined") {
     const adminExclude = isAdminSession();
@@ -223,7 +217,7 @@ export function recordConsultationHappened(): void {
     }).catch(() => {
       fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
     });
-    notifyConsultationRecorded();
+    window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
   }
 }
 
@@ -233,6 +227,7 @@ export function incrementFreeConsultationsUsed(): number {
     try {
       localStorage.setItem(FREE_USED_KEY, String(next));
       window.dispatchEvent(new Event("ouija_consultation_allowance_changed"));
+      recordConsultationHappened();
     } catch {
       // ignore
     }

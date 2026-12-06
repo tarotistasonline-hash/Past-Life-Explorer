@@ -495,16 +495,16 @@ export const SpiritOracleForm: React.FC<SpiritOracleFormProps> = ({
               <>
                 <span className="text-purple-300/85">
                   {language === "es"
-                    ? `Estudios gratuitos disponibles (combinables entre Tarot del Día, 3 Cartas, Vidas Pasadas, Kabalah, Sueños, Compatibilidad y Carta Natal): ${remainingFree} de ${freeLimit}`
+                    ? `Estudios gratuitos disponibles (combinables entre Vidas Pasadas, Kabalah, Sueños, Compatibilidad, Carta Natal y 3 Cartas; Arcano del día gratis): ${remainingFree} de ${freeLimit}`
                     : language === "pt"
-                    ? `Estudos gratuitos disponíveis (combináveis entre Tarot do Dia e demais painéis do portal): ${remainingFree} de ${freeLimit}`
+                    ? `Estudos gratuitos disponíveis (combináveis no portal; Arcano do dia sempre grátis): ${remainingFree} de ${freeLimit}`
                     : language === "fr"
-                    ? `Études gratuites restantes (combinables sur tout le portail, Tarot du Jour inclus) : ${remainingFree} sur ${freeLimit}`
+                    ? `Études gratuites restantes (combinables sur le portail ; Arcane du jour toujours gratuit) : ${remainingFree} sur ${freeLimit}`
                     : language === "it"
-                    ? `Studi gratuiti disponibili (combinabili su tutto il portale, Tarocchi del Giorno inclusi): ${remainingFree} su ${freeLimit}`
+                    ? `Studi gratuiti disponibili (combinabili nel portale; Arcano del giorno sempre gratis): ${remainingFree} su ${freeLimit}`
                     : language === "de"
-                    ? `Gratis-Studien übrig (im gesamten Portal inkl. Tages-Tarot kombinierbar): ${remainingFree} von ${freeLimit}`
-                    : `Free studies remaining (combinable across Daily Tarot, 3-Card Tarot, Past Lives, Kabalah, Dreams, Compatibility & Natal Chart): ${remainingFree} of ${freeLimit}`}
+                    ? `Gratis-Studien übrig (im Portal kombinierbar; Tagesarkana immer gratis): ${remainingFree} von ${freeLimit}`
+                    : `Free studies remaining (combinable across Past Lives, Kabalah, Dreams, Compatibility, Natal Chart & 3-Card Tarot; Daily Arcana always free): ${remainingFree} of ${freeLimit}`}
                 </span>
                 <button
                   type="button"
@@ -521,7 +521,7 @@ export const SpiritOracleForm: React.FC<SpiritOracleFormProps> = ({
                   <Lock className="w-3.5 h-3.5 text-amber-400" />
                   <span>
                     {language === "es"
-                      ? `Estudios gratuitos agotados (${freeLimit}/${freeLimit})`
+                      ? `Estudios gratuitos agotados (${freeLimit}/${freeLimit}) · Arcano del día siempre gratis`
                       : language === "pt"
                       ? `Estudos gratuitos usados (${freeLimit}/${freeLimit})`
                       : language === "fr"
@@ -530,7 +530,7 @@ export const SpiritOracleForm: React.FC<SpiritOracleFormProps> = ({
                       ? `Studi gratuiti esauriti (${freeLimit}/${freeLimit})`
                       : language === "de"
                       ? `Gratis-Studien aufgebraucht (${freeLimit}/${freeLimit})`
-                      : `Free studies used (${freeLimit}/${freeLimit})`}
+                      : `Free studies used (${freeLimit}/${freeLimit}) · Daily Arcana always free`}
                   </span>
                 </span>
                 <button
