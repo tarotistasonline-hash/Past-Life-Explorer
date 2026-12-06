@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getAdminAuthHeaders } from "./adminTracking";
+import { getAdminAuthHeaders, isAdminSession } from "./adminTracking";
 
 export const DEFAULT_MP_LINK = "https://mpago.la/2cv7Gii";
 
@@ -67,7 +67,7 @@ export type PendingConsultation =
       createdAt: number;
     };
 
-const LOCAL_FALLBACK_KEY = "ouija_monetization_cache_v10";
+const LOCAL_FALLBACK_KEY = "ouija_monetization_cache_v12";
 const FREE_USED_KEY = "ouija_free_consultations_used_v1";
 const PASS_UNLOCKED_KEY = "ouija_pass_unlocked_hash_v1";
 const PASS_UNLOCKED_PROOF_KEY = "ouija_pass_unlocked_proof_v2";
@@ -202,9 +202,28 @@ export function getFreeConsultationsUsed(): number {
   }
 }
 
+export function notifyConsultationRecorded(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
+  }
+}
+
 export function recordConsultationHappened(): void {
   if (typeof window !== "undefined") {
-    fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
+    const adminExclude = isAdminSession();
+    getAdminAuthHeaders().then(authHeaders => {
+      fetch("/api/visits/consultation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
+        body: JSON.stringify({ isAdmin: adminExclude }),
+      }).catch(() => {});
+    }).catch(() => {
+      fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
+    });
+    notifyConsultationRecorded();
   }
 }
 
@@ -214,7 +233,6 @@ export function incrementFreeConsultationsUsed(): number {
     try {
       localStorage.setItem(FREE_USED_KEY, String(next));
       window.dispatchEvent(new Event("ouija_consultation_allowance_changed"));
-      recordConsultationHappened();
     } catch {
       // ignore
     }
