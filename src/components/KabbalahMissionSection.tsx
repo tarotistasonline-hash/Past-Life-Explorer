@@ -28,7 +28,6 @@ import {
 } from "../lib/kabbalah";
 import { audio } from "../lib/audio";
 import { triggerHaptic, HAPTIC_PATTERNS } from "../lib/haptics";
-import { recordConsultationHappened } from "../lib/monetization";
 import { copyMysticShareText } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
 import treeOfLifeImg from "../assets/images/kabbalah_tree_attractive_1795389197170.jpg";
@@ -442,7 +441,7 @@ export const KabbalahMissionSection: React.FC<KabbalahMissionSectionProps> = ({
         setProfile(finalProfile);
         setReading(finalReading);
         setInspectedSephira(finalProfile.primarySephira);
-        recordConsultationHappened();
+        window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
         try {
           localStorage.setItem(
             KABBALAH_STORAGE_KEY,

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Moon, Sparkles, CloudMoon, BookOpen, Volume2, Lock, RefreshCw, Compass } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
-import { recordConsultationHappened } from "../lib/monetization";
 import type { SupportedLanguage } from "../types";
 
 interface DreamInterpretationPanelProps {
@@ -119,7 +118,7 @@ export const DreamInterpretationPanel: React.FC<DreamInterpretationPanelProps> =
       if (!res.ok) throw new Error("Error en la interpretación onírica");
       const data = await res.json();
       setResult(data.reading);
-      recordConsultationHappened();
+      window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
 
       if (isPaywallEnabled && !isPassUnlocked && !isCreatorUnlimited) {
         onConsumeFreeConsultation();

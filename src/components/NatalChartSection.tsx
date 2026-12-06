@@ -36,7 +36,6 @@ import { useLanguage } from "../context/LanguageContext";
 import { audio } from "../lib/audio";
 import { downloadParchmentImage } from "../lib/parchmentExport";
 import { getAdminAuthHeaders, isAdminSession } from "../lib/adminTracking";
-import { recordConsultationHappened } from "../lib/monetization";
 import natalChartBgImg from "../assets/images/natal_chart_bg_1795566263288.jpg";
 
 export interface NatalRequestPayload {
@@ -386,7 +385,7 @@ export const NatalChartSection: React.FC<NatalChartSectionProps> = ({
         window.clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
-          recordConsultationHappened();
+          window.dispatchEvent(new CustomEvent("ouija-consultation-recorded"));
           if (data?.reading) {
             finalReading = {
               ...localReading,
