@@ -202,9 +202,19 @@ export function getFreeConsultationsUsed(): number {
   }
 }
 
+export function notifyConsultationRecorded(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("ouija-consultation-recorded"));
+  }
+}
+
 export function recordConsultationHappened(): void {
   if (typeof window !== "undefined") {
-    fetch("/api/visits/consultation", { method: "POST" }).catch(() => {});
+    fetch("/api/visits/consultation", { method: "POST" })
+      .then(() => {
+        notifyConsultationRecorded();
+      })
+      .catch(() => {});
   }
 }
 
@@ -231,6 +241,7 @@ export function resetFreeConsultationsUsed(): void {
       localStorage.removeItem(PENDING_CONSULTATION_KEY);
       localStorage.removeItem(CLAIMED_PENDING_KEY);
       localStorage.removeItem(ACTIVE_SESSION_ID_KEY);
+      sessionStorage.removeItem("ouija_daily_tarot_unlocked_date_v1");
       window.dispatchEvent(new Event("ouija_consultation_allowance_changed"));
     } catch {
       // ignore

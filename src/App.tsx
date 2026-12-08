@@ -854,7 +854,7 @@ export default function App() {
       />
 
       {/* Portal Main Navigation Switcher */}
-      <nav aria-label="Navegación del Portal Místico" className="w-full max-w-5xl flex items-center justify-start lg:justify-center lg:flex-wrap gap-1.5 sm:gap-2 mb-3 z-20 overflow-x-auto py-1.5 px-2.5 bg-black/40 border border-purple-900/40 rounded-2xl backdrop-blur-md">
+      <nav aria-label="Navegación del Portal Místico" className="w-full max-w-5xl flex flex-nowrap items-center justify-start lg:justify-center gap-1.5 sm:gap-2 mb-3 z-20 overflow-x-auto no-scrollbar py-1.5 px-2.5 bg-black/40 border border-purple-900/40 rounded-2xl backdrop-blur-md">
         <button
           type="button"
           onClick={() => setActivePortalPanel(null)}
@@ -1026,8 +1026,8 @@ export default function App() {
             language === "en"
               ? {
                   heading: "Other Portal Panels",
-                  sub: "Open Tarot (Daily Arcana always free), Natal Chart, Kabalah, Dream Interpretation, or Love & Business Compatibility.",
-                  tarotDesc: "Daily arcana (always free), 3-card karmic spread, and 22 voice-guided cards.",
+                  sub: "Open Daily Tarot & 3-Card Spread, Natal Chart, Kabalah, Dream Interpretation, or Compatibility.",
+                  tarotDesc: "Daily arcana, 3-card karmic spread, and 22 voice-guided cards.",
                   natalDesc: "Planetary wheel, Sun, Moon, Ascendant, voice, and PDF export.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Tree of Life, natal Sephira, Gematria, and spiritual Tikkun.",
@@ -1039,8 +1039,8 @@ export default function App() {
               : language === "pt"
               ? {
                   heading: "Outros Painéis do Portal",
-                  sub: "Abra Tarot (Arcano do dia sempre grátis), Mapa Astral, Kabalah, Significado dos Sonhos ou Compatibilidade.",
-                  tarotDesc: "Arcano do dia (sempre grátis), tiragem de 3 cartas e 22 arcanos com voz.",
+                  sub: "Abra Tarot do Dia e 3 Cartas, Mapa Astral, Kabalah, Sonhos ou Compatibilidade.",
+                  tarotDesc: "Arcano do dia, tiragem de 3 cartas e 22 arcanos com voz.",
                   natalDesc: "Roda planetária, Sol, Luna, Ascendente, voz e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árvore da Vida, Sefirá natal, Gematria e Tikkun.",
@@ -1052,8 +1052,8 @@ export default function App() {
               : language === "fr"
               ? {
                   heading: "Autres Panneaux du Portail",
-                  sub: "Ouvrez Tarot (Arcane du jour toujours gratuit), Thème Natal, Kabalah, Interprétation des Rêves ou Compatibilité.",
-                  tarotDesc: "Arcane du jour (toujours gratuit), tirage à 3 cartes et 22 arcanes avec voix.",
+                  sub: "Ouvrez Tarot du Jour & 3 Cartes, Thème Natal, Kabalah, Rêves ou Compatibilité.",
+                  tarotDesc: "Arcane du jour, tirage à 3 cartes et 22 arcanes avec voix.",
                   natalDesc: "Roue planétaire, Soleil, Lune, Ascendant, voix et PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Arbre de Vie, Sephira natale, Guématrie et Tikkoun.",
@@ -1065,21 +1065,21 @@ export default function App() {
               : language === "it"
               ? {
                   heading: "Altri Pannelli del Portal",
-                  sub: "Apri Tarocchi (Arcano del giorno sempre gratis), Tema Natale, Kabalah, Significato dei Sogni o Compatibilità.",
-                  tarotDesc: "Arcano del giorno (sempre gratis), stesa a 3 carte e 22 arcani con voce.",
+                  sub: "Apri Tarocchi del Giorno & 3 Carte, Tema Natale, Kabalah, Sogni o Compatibilità.",
+                  tarotDesc: "Arcano del giorno, stesa a 3 carte e 22 arcani con voce.",
                   natalDesc: "Ruota planetaria, Sole, Luna, Ascendente, voce e PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Albero della Vita, Sefira natale, Gematria e Tikkun.",
                   dreamsTitle: "Significato dei Sogni",
-                  dreamsDesc: "Decodifica le tue visioni notturne e messaggi astrali.",
+                  dreamsDesc: "Decodifica le tue visioni noturne e messaggi astrali.",
                   compatibilityTitle: "Compatibilità Amorosa e Societaria",
                   compatibilityDesc: "Sinastria e numerologia per coppie, alleanze e società.",
                 }
               : language === "de"
               ? {
                   heading: "Weitere Portal-Panels",
-                  sub: "Öffne Tarot (Tagesarkana immer kostenlos), Geburtshoroskop, Kabalah, Traumdeutung oder Kompatibilität.",
-                  tarotDesc: "Tagesarkana (immer gratis), 3-Karten-Legung und 22 Arkana mit Stimme.",
+                  sub: "Öffne Tages-Tarot & 3 Karten, Geburtshoroskop, Kabalah, Traumdeutung oder Kompatibilität.",
+                  tarotDesc: "Tagesarkana, 3-Karten-Legung und 22 Arkana mit Stimme.",
                   natalDesc: "Planetenrad, Sonne, Mond, Aszendent, Stimme und PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Lebensbaum, Geburts-Sephira, Gematrie und Tikkun.",
@@ -1090,8 +1090,8 @@ export default function App() {
                 }
               : {
                   heading: "Otros Paneles del Portal",
-                  sub: "Abre Tarot (Arcano del día siempre gratis), Carta Natal, Kabalah, Significado de los Sueños o Compatibilidad Amorosa y Societaria.",
-                  tarotDesc: "Arcano del día (siempre gratis), tirada de 3 cartas y 22 arcanos con voz.",
+                  sub: "Abre Carta del Tarot del Día, Tirada de 3 Cartas, Carta Natal, Kabalah, Sueños o Compatibilidad.",
+                  tarotDesc: "Carta del día, tirada de 3 cartas y 22 arcanos con voz.",
                   natalDesc: "Rueda planetaria, Sol, Luna, Ascendente y PDF.",
                   cabalaTitle: "Kabalah",
                   cabalaDesc: "Árbol de la Vida, Sefirá natal, Gematría y Tikkún.",
@@ -1371,8 +1371,8 @@ export default function App() {
                   Tienes acceso ilimitado sin restricciones. Tus visitantes visualizan las opciones de Mercado Pago y PayPal dentro del panel tras{" "}
                   {monetizationCfg.freeConsultationsLimit}{" "}
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "estudio gratuito en cualquier módulo del portal (el Arcano del Día siempre es gratis)."
-                    : "estudios gratuitos combinados (Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas o Tirada de 3 Cartas). El Arcano del Día siempre es gratis."}
+                    ? "estudio gratuito en cualquier módulo del portal (incluyendo Carta del Tarot del Día y Tirada de 3 Cartas)."
+                    : "estudios gratuitos combinados (Carta del Tarot del Día, Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal o Vidas Pasadas)."}
                 </p>
               </div>
               <button
@@ -1393,8 +1393,8 @@ export default function App() {
                 </span>
                 <p className="text-purple-200/90 text-xs sm:text-sm leading-relaxed font-gothic">
                   {monetizationCfg.freeConsultationsLimit === 1
-                    ? "Tu primer estudio en el portal es 100% gratuito y el Arcano del Día siempre es gratis. Desbloquea lecturas ilimitadas e instalación de la App con Mercado Pago o PayPal."
-                    : `Promoción de ${monetizationCfg.freeConsultationsLimit} estudios gratuitos combinables entre Kabalah, Sueños, Compatibilidad, Carta Natal, Vidas Pasadas y Tirada de 3 Cartas (el Arcano del Día siempre es gratis).`}
+                    ? "Tu primer estudio en el portal (incluyendo Carta del Tarot del Día y Tirada de 3 Cartas) es 100% gratuito. Desbloquea lecturas ilimitadas e instalación de la App con Mercado Pago o PayPal."
+                    : `Promoción de ${monetizationCfg.freeConsultationsLimit} lecturas gratuitas combinables (Carta del Tarot del Día + Tirada de 3 Cartas, Kabalah, Sueños, Compatibilidad, Carta Natal y Vidas Pasadas).`}
                 </p>
               </div>
               <button
